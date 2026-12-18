@@ -1,6 +1,6 @@
 modLoader="javafml"
 
-loaderVersion="[2,]"
+loaderVersion="${loader_version_range}"
 
 license="${mod_license}"
 
@@ -15,22 +15,16 @@ logoFile = "icon.png"
 authors="${mod_authors}"
 description='''Artisan Machines straight out of your favorite farming-dating simulator'''
 
-#[[mixins]]
-#config="artisan.mixins.json"
-
-#[[accessTransformers]]
-#file="META-INF/accesstransformer.cfg"
-
 [[dependencies.artisan_machines]]
-modId="neoforge"
-type="required"
-versionRange="${neo_version_range}"
+modId="forge"
+mandatory=true
+versionRange="${forge_version_range}"
 ordering="AFTER"
 side="BOTH"
 
 [[dependencies.artisan_machines]]
 modId="minecraft"
-type="required"
+mandatory=true
 versionRange="${minecraft_version_range}"
 ordering="AFTER"
 side="BOTH"
