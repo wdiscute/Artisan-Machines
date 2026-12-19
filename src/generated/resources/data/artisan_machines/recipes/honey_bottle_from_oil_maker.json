@@ -1,0 +1,35 @@
+{
+  "type": "artisan_machines:oil_maker",
+  "chanced_results": [
+    {
+      "stacks": {
+        "data_components_patch": {
+          "Count": 1,
+          "id": "minecraft:honey_bottle",
+          "tag": {
+            "display": {
+              "Name": "{\"text\":\"Sunflower Oil\"}"
+            }
+          }
+        },
+        "identifier": "minecraft:honey_bottle"
+      }
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "minecraft:sunflower"
+    }
+  ],
+  "modifiers": [
+    {
+      "type": "artisan_machines:copy_components",
+      "components": [
+        "display"
+      ]
+    }
+  ],
+  "processing_hours": 2,
+  "rank": 0,
+  "required_upgrades": []
+}

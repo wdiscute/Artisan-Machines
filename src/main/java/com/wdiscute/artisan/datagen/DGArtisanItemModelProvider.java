@@ -8,12 +8,12 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
-import net.neoforged.neoforge.client.model.generators.ItemModelBuilder;
-import net.neoforged.neoforge.client.model.generators.ItemModelProvider;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredItem;
+import net.minecraftforge.client.model.generators.ItemModelBuilder;
+import net.minecraftforge.client.model.generators.ItemModelProvider;
+import net.minecraftforge.client.model.generators.ModelFile;
+import net.minecraftforge.common.data.ExistingFileHelper;
+import net.nikdo53.neobackports.registry.DeferredHolder;
+import net.nikdo53.neobackports.registry.DeferredItem;
 
 public class DGArtisanItemModelProvider extends ItemModelProvider
 {
@@ -26,7 +26,7 @@ public class DGArtisanItemModelProvider extends ItemModelProvider
     protected void registerModels()
     {
         //make item model that just links to base block model
-        ArtisanBlocks.BLOCKS.getEntries().stream().filter(o -> o.get() instanceof AbstractMachineBlock && o != ArtisanBlocks.TAPPER && o != ArtisanBlocks.MUSHROOM_LOG).forEach(
+        ArtisanBlocks.BLOCKS.getEntries().stream().filter(o -> o.get() instanceof AbstractMachineBlock && o.get() != ArtisanBlocks.TAPPER.get() && o.get() != ArtisanBlocks.MUSHROOM_LOG.get()).forEach(
                 o -> withExistingParent(BuiltInRegistries.BLOCK.getKey(o.get()).toString(),
                         Artisan.rl("block/" + BuiltInRegistries.BLOCK.getKey(o.get()).getPath() + "_working")
 

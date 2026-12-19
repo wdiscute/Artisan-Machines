@@ -30,7 +30,7 @@ public class DeluxeWormFarmBlock extends AbstractMachineBlock
     private static final VoxelShape SHAPE_IDLE = Block.box(2.0, 0.0, 2.0, 14.0, 15.0, 14.0);
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
     {
         if (state.getOptionalValue(STATE).orElse(State.IDLE).equals(State.IDLE))
             return SHAPE_IDLE;

@@ -1,17 +1,18 @@
 package com.wdiscute.artisan.recipe;
 
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeInput;
 
 import java.util.List;
 
-public class ArtisanRecipeInput implements RecipeInput
+public class ArtisanRecipeInput extends SimpleContainer
 {
     List<ItemStack> items;
     List<ItemStack> upgrades;
 
     public ArtisanRecipeInput(List<ItemStack> items, List<ItemStack> requiredUpgrades)
     {
+        super(items.toArray(new ItemStack[0]));
         this.items = items;
         this.upgrades = requiredUpgrades;
     }
@@ -19,17 +20,5 @@ public class ArtisanRecipeInput implements RecipeInput
     public List<ItemStack> getUpgrades()
     {
         return upgrades;
-    }
-
-    @Override
-    public ItemStack getItem(int index)
-    {
-        return items.get(index);
-    }
-
-    @Override
-    public int size()
-    {
-        return items.size();
     }
 }

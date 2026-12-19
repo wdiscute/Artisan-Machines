@@ -1,24 +1,13 @@
 package com.wdiscute.artisan;
 
-import com.wdiscute.artisan.machines.hopper.HopperBlockEntity;
-import com.wdiscute.artisan.registry.ArtisanBlockEntities;
 import com.wdiscute.artisan.registry.ArtisanDataMaps;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
-import net.neoforged.neoforge.registries.NewRegistryEvent;
-import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.nikdo53.neobackports.event.RegisterDataMapTypesEvent;
 
-@EventBusSubscriber(modid = Artisan.MOD_ID)
+@Mod.EventBusSubscriber(modid = Artisan.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class ArtisanEvents
 {
-    @SubscribeEvent
-    public static void addRegistry(NewRegistryEvent event)
-    {
-        event.register(Artisan.MODIFIER_REGISTRY);
-    }
-
     @SubscribeEvent
     public static void addDataMap(RegisterDataMapTypesEvent event)
     {
@@ -27,12 +16,5 @@ public class ArtisanEvents
         event.register(ArtisanDataMaps.HOPPER_FUEL);
         event.register(ArtisanDataMaps.TAPPER);
         event.register(ArtisanDataMaps.MUSHROOM_LOG);
-    }
-
-    @SubscribeEvent
-    public static void registerCapabilities(RegisterCapabilitiesEvent event)
-    {
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ArtisanBlockEntities.HOPPER.get(), HopperBlockEntity::getItemHandler);
-        event.registerBlockEntity(Capabilities.ItemHandler.BLOCK, ArtisanBlockEntities.MINI_HOPPER.get(), HopperBlockEntity::getItemHandler);
     }
 }

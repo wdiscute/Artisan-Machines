@@ -2,8 +2,8 @@ package com.wdiscute.artisan.recipe;
 
 import com.wdiscute.artisan.ChancedStack;
 import com.wdiscute.artisan.modifiers.AbstractModifier;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
+import net.minecraft.core.RegistryAccess;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
@@ -16,6 +16,7 @@ import java.util.function.Supplier;
 
 public abstract class AbstractArtisanRecipe implements Recipe<ArtisanRecipeInput>
 {
+    ResourceLocation id;
     Supplier<RecipeType<AbstractArtisanRecipe>> type;
     Supplier<RecipeSerializer<AbstractArtisanRecipe>> serializer;
     ItemLike machine;
@@ -52,16 +53,16 @@ public abstract class AbstractArtisanRecipe implements Recipe<ArtisanRecipeInput
         {
             List<Ingredient> matchingIngredients = ingLeftToCheck.stream().filter(o -> o.test(item)).toList();
             if (matchingIngredients.isEmpty()) return false;
-            ingLeftToCheck.remove(matchingIngredients.getFirst());
+            ingLeftToCheck.remove(matchingIngredients.get(0));
         }
 
         return ingLeftToCheck.isEmpty();
     }
 
     @Override
-    public ItemStack assemble(ArtisanRecipeInput input, HolderLookup.Provider registries)
+    public ItemStack assemble(ArtisanRecipeInput input, RegistryAccess registryAccess)
     {
-        return this.result.getFirst().firstStack();
+        return this.result.get(0).firstStack();
     }
 
     @Override
@@ -125,14 +126,20 @@ public abstract class AbstractArtisanRecipe implements Recipe<ArtisanRecipeInput
     }
 
     @Override
-    public ItemStack getResultItem(HolderLookup.Provider registries)
+    public ItemStack getResultItem(RegistryAccess registryAccess)
     {
-        return this.result.getFirst().firstStack();
+        return this.result.get(0).firstStack();
     }
 
     public List<ChancedStack> getResult()
     {
         return this.result;
+    }
+
+    @Override
+    public ResourceLocation getId()
+    {
+        return id;
     }
 
     @Override

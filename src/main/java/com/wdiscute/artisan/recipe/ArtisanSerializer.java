@@ -1,23 +1,26 @@
 package com.wdiscute.artisan.recipe;
 
+import com.google.gson.JsonObject;
 import com.mojang.serialization.Codec;
+import com.mojang.serialization.JsonOps;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
+import com.wdiscute.artisan.Artisan;
 import com.wdiscute.artisan.ChancedStack;
 import com.wdiscute.artisan.modifiers.AbstractModifier;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
+import net.nikdo53.neobackports.io.StreamCodec;
+import net.nikdo53.neobackports.io.utils.ByteBufCodecs;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 
 public class ArtisanSerializer<T extends AbstractArtisanRecipe> implements RecipeSerializer<T>
 {
     private final MapCodec<T> codec;
-    private final StreamCodec<RegistryFriendlyByteBuf, T> streamCodec;
+    private final StreamCodec<T> streamCodec;
 
     public ArtisanSerializer(AbstractArtisanRecipe.Factory<T> factory)
     {
@@ -39,20 +42,40 @@ public class ArtisanSerializer<T extends AbstractArtisanRecipe> implements Recip
                 ByteBufCodecs.INT, o -> o.processing_hours,
                 Ingredient.CONTENTS_STREAM_CODEC.apply(ByteBufCodecs.list()), o -> o.requiresUpgrade,
                 ByteBufCodecs.INT, o -> o.rank,
-                ByteBufCodecs.fromCodecWithRegistries(AbstractModifier.CODEC.listOf()), o -> o.modifiers,
+                ByteBufCodecs.fromCodec(AbstractModifier.CODEC.listOf()), o -> o.modifiers,
                 factory::create
         );
     }
 
-    @Override
     public MapCodec<T> codec()
     {
         return this.codec;
     }
 
-    @Override
-    public StreamCodec<RegistryFriendlyByteBuf, T> streamCodec()
+    public StreamCodec<T> streamCodec()
     {
         return this.streamCodec;
+    }
+
+    @Override
+    public T fromJson(ResourceLocation id, JsonObject json)
+    {
+        T recipe = codec.codec().parse(JsonOps.INSTANCE, json).getOrThrow(false, Artisan.LOGGER::error);
+        recipe.id = id;
+        return recipe;
+    }
+
+    @Override
+    public @Nullable T fromNetwork(ResourceLocation id, FriendlyByteBuf buf)
+    {
+        T recipe = streamCodec.decode(buf);
+        recipe.id = id;
+        return recipe;
+    }
+
+    @Override
+    public void toNetwork(FriendlyByteBuf buf, T recipe)
+    {
+        streamCodec.encode(buf, recipe);
     }
 }

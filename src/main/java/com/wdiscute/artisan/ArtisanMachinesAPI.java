@@ -14,6 +14,7 @@ import com.wdiscute.artisan.upgrades.MachineUpgrade;
 import com.wdiscute.utils.MaybeStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -133,7 +134,7 @@ public interface ArtisanMachinesAPI
      */
     static Optional<AbstractModifier> parseModifier(String json, HolderLookup.Provider registries)
     {
-        return AbstractModifier.CODEC.parse(registries.createSerializationContext(JsonOps.INSTANCE), JsonParser.parseString(json)).result();
+        return AbstractModifier.CODEC.parse(RegistryOps.create(JsonOps.INSTANCE, registries), JsonParser.parseString(json)).result();
     }
 
     /**
@@ -146,7 +147,7 @@ public interface ArtisanMachinesAPI
      */
     static List<AbstractModifier> parseModifiers(String json, HolderLookup.Provider registries)
     {
-        return AbstractModifier.CODEC.listOf().parse(registries.createSerializationContext(JsonOps.INSTANCE), JsonParser.parseString(json)).result().orElse(List.of());
+        return AbstractModifier.CODEC.listOf().parse(RegistryOps.create(JsonOps.INSTANCE, registries), JsonParser.parseString(json)).result().orElse(List.of());
     }
 
     //

@@ -18,7 +18,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.registries.DeferredBlock;
+import net.nikdo53.neobackports.registry.DeferredBlock;
 
 import java.util.List;
 import java.util.function.Supplier;
@@ -92,7 +92,7 @@ public class ArtisanJeiMachineRecipe extends AbstractRecipeCategory<ArtisanJeiMa
     @Override
     public ResourceLocation getRegistryName(Recipe recipe)
     {
-        return BuiltInRegistries.ITEM.getKey(recipe.output.getFirst().firstStack().getItem());
+        return BuiltInRegistries.ITEM.getKey(recipe.output.get(0).firstStack().getItem());
     }
 
     public record Recipe(int processing, List<List<ItemStack>> input, List<ChancedStack> output,

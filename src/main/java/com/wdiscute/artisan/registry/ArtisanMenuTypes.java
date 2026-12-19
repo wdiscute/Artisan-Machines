@@ -5,18 +5,18 @@ import com.wdiscute.artisan.machines.hopper.HopperMenu;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
-import net.neoforged.neoforge.network.IContainerFactory;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.nikdo53.neobackports.utils.IMenuTypeExtension;
+import net.minecraftforge.network.IContainerFactory;
+import net.nikdo53.neobackports.registry.DeferredHolder;
+import net.nikdo53.neobackports.registry.DeferredRegisterTyped;
 
 import java.util.function.Supplier;
 
 public interface ArtisanMenuTypes
 {
-    DeferredRegister<MenuType<?>> MENUS =
-            DeferredRegister.create(Registries.MENU, Artisan.MOD_ID);
+    DeferredRegisterTyped<MenuType<?>> MENUS =
+            DeferredRegisterTyped.create(Registries.MENU, Artisan.MOD_ID);
 
     Supplier<MenuType<HopperMenu>> HOPPER = register("hopper", HopperMenu::new);
 

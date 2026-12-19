@@ -1,0 +1,51 @@
+{
+  "type": "artisan_machines:wine_keg",
+  "chanced_results": [
+    {
+      "stacks": {
+        "data_components_patch": {
+          "Count": 1,
+          "id": "minecraft:potion",
+          "tag": {
+            "Potion": "minecraft:water"
+          }
+        },
+        "identifier": "minecraft:potion"
+      }
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "minecraft:sweet_berries"
+    }
+  ],
+  "modifiers": [
+    {
+      "type": "artisan_machines:set_components",
+      "components": {
+        "display": {
+          "Name": "{\"text\":\"Berry Wine\"}"
+        }
+      }
+    },
+    {
+      "type": "artisan_machines:conditional",
+      "conditions": {
+        "chance": 0.1
+      },
+      "modifiers": [
+        {
+          "type": "artisan_machines:set_components",
+          "components": {
+            "display": {
+              "Name": "{\"text\":\"Vintage Berry Wine\"}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "processing_hours": 8,
+  "rank": 0,
+  "required_upgrades": []
+}

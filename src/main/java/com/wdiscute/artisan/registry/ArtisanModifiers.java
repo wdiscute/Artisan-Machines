@@ -2,16 +2,16 @@ package com.wdiscute.artisan.registry;
 
 import com.wdiscute.artisan.Artisan;
 import com.wdiscute.artisan.modifiers.*;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredHolder;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.nikdo53.neobackports.registry.DeferredHolder;
+import net.nikdo53.neobackports.registry.DeferredRegisterTyped;
 
 import java.util.function.Supplier;
 
 public interface ArtisanModifiers
 {
-    DeferredRegister<AbstractModifier> MODIFIERS_REGISTRY =
-            DeferredRegister.create(Artisan.MODIFIER_REGISTRY, Artisan.MOD_ID);
+    DeferredRegisterTyped<AbstractModifier> MODIFIERS_REGISTRY =
+            DeferredRegisterTyped.create(Artisan.MODIFIER, Artisan.MOD_ID);
 
     DeferredHolder<AbstractModifier, AbstractModifier> EMPTY = register("empty", EmptyModifier::new);
     DeferredHolder<AbstractModifier, AbstractModifier> INFINITE_CRAFT = register("infinite_craft", InfiniteCraftModifier::new);

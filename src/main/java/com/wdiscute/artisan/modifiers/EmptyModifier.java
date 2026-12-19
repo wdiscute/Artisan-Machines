@@ -2,7 +2,7 @@ package com.wdiscute.artisan.modifiers;
 
 import com.mojang.serialization.MapCodec;
 import com.wdiscute.artisan.registry.ArtisanModifiers;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.nikdo53.neobackports.registry.DeferredHolder;
 
 public class EmptyModifier extends AbstractModifier
 {

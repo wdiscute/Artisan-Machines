@@ -12,7 +12,6 @@ import com.wdiscute.utils.TickableBlockEntity;
 import com.wdiscute.utils.ValueHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -27,9 +26,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemHandlerHelper;
+import net.minecraftforge.items.ItemStackHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -195,6 +197,16 @@ public class HopperBlockEntity extends BlockEntity implements TickableBlockEntit
     }
 
     @Override
+    public <T> LazyOptional<T> getCapability(Capability<T> cap, @Nullable Direction side)
+    {
+        IItemHandler handler = getItemHandler(side);
+        if (cap == ForgeCapabilities.ITEM_HANDLER && handler != null)
+            return LazyOptional.of(() -> handler).cast();
+
+        return super.getCapability(cap, side);
+    }
+
+    @Override
     public void tickServer(ServerLevel level, BlockPos pos, BlockState state)
     {
         TickableBlockEntity.super.tickServer(level, pos, state);
@@ -315,30 +327,30 @@ public class HopperBlockEntity extends BlockEntity implements TickableBlockEntit
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
+    protected void saveAdditional(CompoundTag tag)
     {
-        super.saveAdditional(tag, registries);
+        super.saveAdditional(tag);
 
         ValueHelper.store("player", UUIDUtil.CODEC, player, tag);
-        ValueHelper.store("modifiers", AbstractModifier.CODEC.listOf(), modifiers, tag, registries);
+        ValueHelper.store("modifiers", AbstractModifier.CODEC.listOf(), modifiers, tag);
         ValueHelper.store("charges", Codec.INT, charges, tag);
         ValueHelper.store("max_charges", Codec.INT, maxCharges, tag);
-        tag.put("fuel", fuel.serializeNBT(registries));
-        tag.put("input", input.serializeNBT(registries));
-        tag.put("inventory", inventory.serializeNBT(registries));
+        tag.put("fuel", fuel.serializeNBT());
+        tag.put("input", input.serializeNBT());
+        tag.put("inventory", inventory.serializeNBT());
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
+    public void load(CompoundTag tag)
     {
-        super.loadAdditional(tag, registries);
+        super.load(tag);
 
         player = ValueHelper.read("player", UUIDUtil.CODEC, tag).orElse(null);
-        modifiers = ValueHelper.read("modifiers", AbstractModifier.CODEC.listOf(), tag, registries).orElse(List.of());
+        modifiers = ValueHelper.read("modifiers", AbstractModifier.CODEC.listOf(), tag).orElse(List.of());
         charges = ValueHelper.read("charges", Codec.INT, tag).orElse(0);
         maxCharges = ValueHelper.read("max_charges", Codec.INT, tag).orElse(0);
-        fuel.deserializeNBT(registries, tag.getCompound("fuel"));
-        input.deserializeNBT(registries, tag.getCompound("input"));
-        inventory.deserializeNBT(registries, tag.getCompound("inventory"));
+        fuel.deserializeNBT(tag.getCompound("fuel"));
+        input.deserializeNBT(tag.getCompound("input"));
+        inventory.deserializeNBT(tag.getCompound("inventory"));
     }
 }

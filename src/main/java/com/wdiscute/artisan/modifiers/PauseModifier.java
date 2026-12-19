@@ -4,7 +4,7 @@ import com.mojang.serialization.MapCodec;
 import com.wdiscute.artisan.machines.AbstractMachineBlockEntity;
 import com.wdiscute.artisan.registry.ArtisanModifiers;
 import net.minecraft.network.chat.Component;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.nikdo53.neobackports.registry.DeferredHolder;
 
 import java.util.List;
 

@@ -1,0 +1,48 @@
+{
+  "type": "artisan_machines:preserves_jar",
+  "chanced_results": [
+    {
+      "stacks": {
+        "data_components_patch": {
+          "Count": 1,
+          "id": "minecraft:sea_pickle"
+        },
+        "identifier": "minecraft:sea_pickle"
+      }
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "minecraft:cactus"
+    },
+    {
+      "item": "minecraft:cactus"
+    },
+    {
+      "item": "minecraft:cactus"
+    },
+    {
+      "item": "minecraft:cactus"
+    }
+  ],
+  "modifiers": [
+    {
+      "type": "artisan_machines:transmute_output",
+      "transmutations": [
+        {
+          "chance": 0.1,
+          "original": {
+            "item": "minecraft:sea_pickle"
+          },
+          "transmuted": {
+            "Count": 1,
+            "id": "minecraft:slime_ball"
+          }
+        }
+      ]
+    }
+  ],
+  "processing_hours": 2,
+  "rank": 0,
+  "required_upgrades": []
+}

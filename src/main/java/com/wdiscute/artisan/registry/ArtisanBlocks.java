@@ -8,15 +8,15 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredBlock;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.nikdo53.neobackports.registry.DeferredBlock;
+import net.nikdo53.neobackports.registry.DeferredRegisterTyped;
 
 import java.util.function.Function;
 
 public interface ArtisanBlocks
 {
-    DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Artisan.MOD_ID);
+    DeferredRegisterTyped.Blocks BLOCKS = DeferredRegisterTyped.createBlocks(Artisan.MOD_ID);
 
     DeferredBlock<Block> LOOM = register("loom", LoomBlock::new);
     DeferredBlock<Block> CHEESE_PRESS = register("cheese_press", CheesePressBlock::new);

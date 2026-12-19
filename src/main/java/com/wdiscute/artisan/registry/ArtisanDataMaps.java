@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.registries.datamaps.DataMapType;
+import net.nikdo53.neobackports.datamaps.DataMapType;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
@@ -57,7 +57,7 @@ public interface ArtisanDataMaps
 
     static MachineSettings getOrDefault(BlockEntity be)
     {
-        MachineSettings data = be.getType().builtInRegistryHolder().getData(MACHINE_SETTINGS);
+        MachineSettings data = BuiltInRegistries.BLOCK_ENTITY_TYPE.wrapAsHolder(be.getType()).getData(MACHINE_SETTINGS);
         if (data == null) return MachineSettings.DEFAULT;
         return data;
     }

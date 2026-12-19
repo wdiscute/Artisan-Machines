@@ -37,7 +37,7 @@ public class TapperBlock extends AbstractMachineBlock
     private static final VoxelShape SHAPE_WEST = Shapes.or(Block.box(6.0, 0.0, 3.0, 16.0, 11.0, 13.0), Block.box(12.0, 12.0, 6.0, 16.0, 16.0, 10.0));
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
     {
         return switch (state.getValue(FACING))
         {
@@ -72,13 +72,13 @@ public class TapperBlock extends AbstractMachineBlock
     }
 
     @Override
-    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos)
+    public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos)
     {
         return ArtisanDataMaps.getTapper(level.getBlockState(pos.relative(state.getValue(FACING).getOpposite()))) != null;
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos)
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos)
     {
         if (direction == state.getValue(FACING).getOpposite() && !state.canSurvive(level, pos))
             return Blocks.AIR.defaultBlockState();

@@ -31,7 +31,7 @@ public class LoomBlock extends AbstractTallMachineBlock
     private static final VoxelShape SHAPE_UPPER_WEST = Block.box(8.0, 0.0, 0.0, 15.0, 10.0, 16.0);
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
     {
         boolean upper = isUpper(state);
 

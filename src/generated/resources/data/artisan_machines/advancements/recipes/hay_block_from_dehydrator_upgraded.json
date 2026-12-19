@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_seeds": {
+      "conditions": {
+        "items": [
+          {
+            "tag": "minecraft:villager_plantable_seeds"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "artisan_machines:hay_block_from_dehydrator_upgraded"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_seeds"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "artisan_machines:hay_block_from_dehydrator_upgraded"
+    ]
+  },
+  "sends_telemetry_event": false
+}

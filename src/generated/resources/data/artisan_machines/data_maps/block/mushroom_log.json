@@ -7,6 +7,10 @@
         "stacks": [
           {
             "count": 3,
+            "data_components_patch": {
+              "Count": 3,
+              "id": "minecraft:glow_berries"
+            },
             "identifier": "minecraft:glow_berries"
           },
           {
@@ -21,6 +25,10 @@
         "chance": 0.1,
         "stacks": {
           "count": 2,
+          "data_components_patch": {
+            "Count": 2,
+            "id": "minecraft:red_mushroom"
+          },
           "identifier": "minecraft:red_mushroom"
         },
         "stop_on_success": true
@@ -32,6 +40,10 @@
         "chance": 0.08,
         "stacks": {
           "count": 3,
+          "data_components_patch": {
+            "Count": 3,
+            "id": "minecraft:bamboo"
+          },
           "identifier": "minecraft:bamboo"
         },
         "stop_on_success": true
@@ -42,6 +54,10 @@
       "result": {
         "chance": 0.12,
         "stacks": {
+          "data_components_patch": {
+            "Count": 1,
+            "id": "minecraft:crimson_fungus"
+          },
           "identifier": "minecraft:crimson_fungus"
         },
         "stop_on_success": true
@@ -53,6 +69,10 @@
         "chance": 0.1,
         "stacks": {
           "count": 2,
+          "data_components_patch": {
+            "Count": 2,
+            "id": "minecraft:brown_mushroom"
+          },
           "identifier": "minecraft:brown_mushroom"
         },
         "stop_on_success": true
@@ -63,6 +83,10 @@
       "result": {
         "chance": 0.12,
         "stacks": {
+          "data_components_patch": {
+            "Count": 1,
+            "id": "minecraft:warped_fungus"
+          },
           "identifier": "minecraft:warped_fungus"
         },
         "stop_on_success": true

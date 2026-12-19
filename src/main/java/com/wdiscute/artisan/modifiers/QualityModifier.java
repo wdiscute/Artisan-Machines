@@ -15,8 +15,8 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.fml.ModList;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraftforge.fml.ModList;
+import net.nikdo53.neobackports.registry.DeferredHolder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -109,7 +109,7 @@ public class QualityModifier extends AbstractModifier
             if (mode == Mode.RAISE && newLevel <= current) continue;
             if (mode == Mode.LOWER && newLevel >= current) continue;
 
-            QualityFoodCompat.setLevel(result, newLevel, machine.getLevel().registryAccess());
+            QualityFoodCompat.setLevel(result, newLevel);
         }
 
         return results;
@@ -124,7 +124,7 @@ public class QualityModifier extends AbstractModifier
         if (source == Source.FIRST)
         {
             if (validInputs.isEmpty()) return 0;
-            return QualityFoodCompat.getLevel(validInputs.getFirst());
+            return QualityFoodCompat.getLevel(validInputs.get(0));
         }
 
         //lowest, highest and average only count inputs with quality

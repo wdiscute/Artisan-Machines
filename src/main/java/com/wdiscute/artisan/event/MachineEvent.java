@@ -5,8 +5,8 @@ import com.wdiscute.artisan.machines.AbstractMachineBlockEntity;
 import com.wdiscute.artisan.modifiers.AbstractModifier;
 import com.wdiscute.artisan.recipe.AbstractArtisanRecipe;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.bus.api.Event;
-import net.neoforged.bus.api.ICancellableEvent;
+import net.minecraftforge.eventbus.api.Event;
+import net.minecraftforge.eventbus.api.Cancelable;
 
 import java.util.List;
 
@@ -19,7 +19,8 @@ public abstract class MachineEvent extends Event
         this.machine = machine;
     }
 
-    public static class StartRecipe extends MachineEvent implements ICancellableEvent
+    @Cancelable
+    public static class StartRecipe extends MachineEvent
     {
         public final AbstractArtisanRecipe recipe;
         public List<ChancedStack> results;

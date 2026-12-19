@@ -1,0 +1,29 @@
+{
+  "type": "artisan_machines:preserves_jar",
+  "chanced_results": [
+    {
+      "stacks": {
+        "data_components_patch": {
+          "Count": 1,
+          "id": "minecraft:sea_pickle"
+        },
+        "identifier": "minecraft:sea_pickle"
+      }
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "minecraft:cactus"
+    },
+    {
+      "item": "minecraft:cactus"
+    }
+  ],
+  "processing_hours": 2,
+  "rank": 0,
+  "required_upgrades": [
+    {
+      "item": "artisan_machines:stone_hand"
+    }
+  ]
+}

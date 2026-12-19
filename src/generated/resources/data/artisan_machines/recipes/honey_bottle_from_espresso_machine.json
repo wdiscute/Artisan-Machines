@@ -1,0 +1,45 @@
+{
+  "type": "artisan_machines:espresso_machine",
+  "chanced_results": [
+    {
+      "stacks": {
+        "data_components_patch": {
+          "Count": 1,
+          "id": "minecraft:honey_bottle",
+          "tag": {
+            "display": {
+              "Name": "{\"text\":\"Espresso\"}"
+            }
+          }
+        },
+        "identifier": "minecraft:honey_bottle"
+      }
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "minecraft:cocoa_beans"
+    }
+  ],
+  "modifiers": [
+    {
+      "type": "artisan_machines:conditional",
+      "conditions": {
+        "time": "night"
+      },
+      "modifiers": [
+        {
+          "type": "artisan_machines:set_components",
+          "components": {
+            "display": {
+              "Name": "{\"text\":\"Midnight Espresso\"}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "processing_hours": 4,
+  "rank": 0,
+  "required_upgrades": []
+}

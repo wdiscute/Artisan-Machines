@@ -1,0 +1,30 @@
+{
+  "type": "artisan_machines:crystalarium",
+  "chanced_results": [
+    {
+      "stacks": {
+        "count": 2,
+        "data_components_patch": {
+          "Count": 2,
+          "id": "minecraft:diamond"
+        },
+        "identifier": "minecraft:diamond"
+      }
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "minecraft:diamond"
+    }
+  ],
+  "modifiers": [
+    {
+      "type": "artisan_machines:experience",
+      "chance": 0.5,
+      "experience": 5
+    }
+  ],
+  "processing_hours": 8,
+  "rank": 0,
+  "required_upgrades": []
+}

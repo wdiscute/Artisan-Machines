@@ -1,0 +1,37 @@
+{
+  "type": "artisan_machines:crystalarium",
+  "chanced_results": [
+    {
+      "stacks": {
+        "count": 2,
+        "data_components_patch": {
+          "Count": 2,
+          "id": "minecraft:emerald"
+        },
+        "identifier": "minecraft:emerald"
+      }
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "minecraft:emerald"
+    }
+  ],
+  "modifiers": [
+    {
+      "type": "artisan_machines:conditional",
+      "conditions": {
+        "biomes": "#minecraft:is_mountain"
+      },
+      "modifiers": [
+        {
+          "type": "artisan_machines:multiply_output",
+          "multiplier": 1.5
+        }
+      ]
+    }
+  ],
+  "processing_hours": 8,
+  "rank": 0,
+  "required_upgrades": []
+}

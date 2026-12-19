@@ -2,14 +2,14 @@ package com.wdiscute.artisan.registry;
 
 import com.wdiscute.artisan.Artisan;
 import net.minecraft.world.item.Item;
-import net.neoforged.bus.api.IEventBus;
-import net.neoforged.neoforge.registries.DeferredItem;
-import net.neoforged.neoforge.registries.DeferredRegister;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.nikdo53.neobackports.registry.DeferredItem;
+import net.nikdo53.neobackports.registry.DeferredRegisterTyped;
 
 public interface ArtisanItems
 {
-    DeferredRegister.Items ITEMS = DeferredRegister.createItems(Artisan.MOD_ID);
-    DeferredRegister.Items UPGRADES = DeferredRegister.createItems(Artisan.MOD_ID);
+    DeferredRegisterTyped.Items ITEMS = DeferredRegisterTyped.createItems(Artisan.MOD_ID);
+    DeferredRegisterTyped.Items UPGRADES = DeferredRegisterTyped.createItems(Artisan.MOD_ID);
 
     DeferredItem<Item> STONE_HAND = register("stone_hand");
     DeferredItem<Item> TINY_GNOME = register("tiny_gnome");

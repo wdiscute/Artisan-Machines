@@ -6,47 +6,43 @@ import com.wdiscute.artisan.recipe.*;
 import com.wdiscute.artisan.registry.ArtisanItems;
 import com.wdiscute.utils.EntryOrTag;
 import com.wdiscute.utils.MaybeStack;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponentPatch;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.ItemTags;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 public class DGArtisanRecipeProvider extends RecipeProvider
 {
-    public DGArtisanRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries)
+    public DGArtisanRecipeProvider(PackOutput output)
     {
-        super(output, registries);
+        super(output);
+    }
+
+    //display name nbt
+    private static CompoundTag name(String name)
+    {
+        CompoundTag display = new CompoundTag();
+        display.putString("Name", Component.Serializer.toJson(Component.literal(name)));
+        CompoundTag tag = new CompoundTag();
+        tag.put("display", display);
+        return tag;
     }
 
     @Override
-    protected void buildRecipes(RecipeOutput output, HolderLookup.Provider provider)
+    protected void buildRecipes(Consumer<FinishedRecipe> output)
     {
-        HolderLookup.RegistryLookup<Item> items = provider.lookupOrThrow(Registries.ITEM);
-        HolderLookup.RegistryLookup<Block> blocks = provider.lookupOrThrow(Registries.BLOCK);
-        HolderLookup.RegistryLookup<Biome> biomes = provider.lookupOrThrow(Registries.BIOME);
-
         //loom
         ItemStack loom = Items.WHITE_WOOL.getDefaultInstance();
         loom.setCount(4);
@@ -95,26 +91,16 @@ public class DGArtisanRecipeProvider extends RecipeProvider
                 .unlockedBy("has_grapes", has(Items.SWEET_BERRIES));
         wineKeg.setModifiers(
                 //rename the output
-                new SetComponentsModifier(DataComponentPatch.builder().set(DataComponents.ITEM_NAME, Component.literal("Berry Wine")).build(), 1, Optional.empty()),
+                new SetComponentsModifier(name("Berry Wine"), 1, Optional.empty()),
                 //rare vintage
                 new ConditionalModifier(new MachineCondition.Builder().chance(0.1f).build(), false,
-                        List.of(new SetComponentsModifier(DataComponentPatch.builder()
-                                .set(DataComponents.RARITY, Rarity.RARE)
-                                .set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
-                                .build(), 1, Optional.empty())))
+                        List.of(new SetComponentsModifier(name("Vintage Berry Wine"), 1, Optional.empty())))
         );
         wineKeg.save(output);
 
         //aging cask
         ItemStack agingCask = new ItemStack(Items.SWEET_BERRIES);
-        FoodProperties food = new FoodProperties.Builder()
-                .nutrition(4)
-                .saturationModifier(0.3f)
-                .effect(new MobEffectInstance(MobEffects.REGENERATION, 1000, 0), 1.0f)
-                .build();
-        agingCask.set(DataComponents.FOOD, food);
-        agingCask.set(DataComponents.RARITY, Rarity.UNCOMMON);
-        agingCask.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        agingCask.setHoverName(Component.literal("Aged Berries"));
 
         ArtisanRecipeBuilder agingCaskRecipe = new ArtisanRecipeBuilder(
                 agingCask,
@@ -307,7 +293,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
 
         //mayonnaise machine
         ItemStack mayo = Items.MILK_BUCKET.getDefaultInstance();
-        mayo.set(DataComponents.ITEM_NAME, Component.literal("Mayo (for real)"));
+        mayo.setHoverName(Component.literal("Mayo (for real)"));
         ArtisanRecipeBuilder mayoRecipe = new ArtisanRecipeBuilder(
                 mayo,
                 MayonnaiseMachineRecipe::new,
@@ -359,12 +345,12 @@ public class DGArtisanRecipeProvider extends RecipeProvider
                 wheatSeeds,
                 SeedMakerRecipe::new,
                 2,
-                Ingredient.of(Items.SHORT_GRASS),
-                Ingredient.of(Items.SHORT_GRASS),
-                Ingredient.of(Items.SHORT_GRASS)
+                Ingredient.of(Items.GRASS),
+                Ingredient.of(Items.GRASS),
+                Ingredient.of(Items.GRASS)
         )
                 .group("seed_maker")
-                .unlockedBy("has_grass", has(Items.SHORT_GRASS));
+                .unlockedBy("has_grass", has(Items.GRASS));
         seedMaker.setModifiers(
                 new AddRandomToOutputModifier(List.of(), List.of(new EntryOrTag.Tag<>(ItemTags.VILLAGER_PLANTABLE_SEEDS)), 0.5f)
         );
@@ -419,7 +405,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
 
         //oil maker
         ItemStack oil = Items.HONEY_BOTTLE.getDefaultInstance();
-        oil.set(DataComponents.ITEM_NAME, Component.literal("Sunflower Oil"));
+        oil.setHoverName(Component.literal("Sunflower Oil"));
         ArtisanRecipeBuilder oilMaker = new ArtisanRecipeBuilder(
                 oil,
                 OilMakerRecipe::new,
@@ -430,13 +416,13 @@ public class DGArtisanRecipeProvider extends RecipeProvider
                 .unlockedBy("has_sunflower", has(Items.SUNFLOWER));
         oilMaker.setModifiers(
                 //keeps the sunflower's custom name
-                new CopyComponentsModifier(List.of(DataComponents.CUSTOM_NAME), Optional.empty(), Optional.empty())
+                new CopyComponentsModifier(List.of("display"), Optional.empty(), Optional.empty())
         );
         oilMaker.save(output);
 
         //espresso machine
         ItemStack espresso = Items.HONEY_BOTTLE.getDefaultInstance();
-        espresso.set(DataComponents.ITEM_NAME, Component.literal("Espresso"));
+        espresso.setHoverName(Component.literal("Espresso"));
         ArtisanRecipeBuilder espressoMachine = new ArtisanRecipeBuilder(
                 espresso,
                 EspressoMachineRecipe::new,
@@ -448,10 +434,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
         espressoMachine.setModifiers(
                 //night brew
                 new ConditionalModifier(new MachineCondition.Builder().time(MachineCondition.Time.NIGHT).build(), false,
-                        List.of(new SetComponentsModifier(DataComponentPatch.builder()
-                                .set(DataComponents.ITEM_NAME, Component.literal("Midnight Espresso"))
-                                .set(DataComponents.RARITY, Rarity.EPIC)
-                                .build(), 1, Optional.empty())))
+                        List.of(new SetComponentsModifier(name("Midnight Espresso"), 1, Optional.empty())))
         );
         espressoMachine.save(output);
 

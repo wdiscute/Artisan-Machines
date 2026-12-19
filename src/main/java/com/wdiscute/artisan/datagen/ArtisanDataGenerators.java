@@ -8,17 +8,17 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.data.tags.ItemTagsProvider;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.common.data.BlockTagsProvider;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
-import net.neoforged.neoforge.data.event.GatherDataEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.common.data.BlockTagsProvider;
+import net.minecraftforge.common.data.ExistingFileHelper;
+import net.minecraftforge.data.event.GatherDataEvent;
 
 import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
 
-@EventBusSubscriber(modid = Artisan.MOD_ID)
+@Mod.EventBusSubscriber(modid = Artisan.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class ArtisanDataGenerators
 {
 
@@ -64,10 +64,10 @@ public class ArtisanDataGenerators
 
         //loot table
         gen.addProvider(event.includeServer(), new LootTableProvider(output, Collections.emptySet(),
-                List.of(new LootTableProvider.SubProviderEntry(DGArtisanBlockLootTableProvider::new, LootContextParamSets.BLOCK)), lookupProvider));
+                List.of(new LootTableProvider.SubProviderEntry(DGArtisanBlockLootTableProvider::new, LootContextParamSets.BLOCK))));
 
         //recipes
-        gen.addProvider(event.includeServer(), new DGArtisanRecipeProvider(output, lookupProvider));
+        gen.addProvider(event.includeServer(), new DGArtisanRecipeProvider(output));
 
         //data maps
         gen.addProvider(event.includeServer(), new DGArtisanDataMapsProvider(output, lookupProvider));

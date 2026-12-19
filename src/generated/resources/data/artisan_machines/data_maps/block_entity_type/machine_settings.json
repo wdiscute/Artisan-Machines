@@ -10,7 +10,13 @@
             {
               "stacks": {
                 "data_components_patch": {
-                  "minecraft:custom_name": "\"Battery\""
+                  "Count": 1,
+                  "id": "minecraft:diamond",
+                  "tag": {
+                    "display": {
+                      "Name": "{\"text\":\"Battery\"}"
+                    }
+                  }
                 },
                 "identifier": "minecraft:diamond"
               }

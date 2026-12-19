@@ -3,7 +3,7 @@ package com.wdiscute.artisan.machines;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -62,7 +62,7 @@ public abstract class AbstractTallMachineBlock extends AbstractMachineBlock
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos)
+    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos)
     {
         DoubleBlockHalf half = state.getValue(HALF);
 
@@ -79,7 +79,7 @@ public abstract class AbstractTallMachineBlock extends AbstractMachineBlock
     }
 
     @Override
-    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player)
+    public void playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player)
     {
         if (!level.isClientSide && player.isCreative() && isUpper(state))
         {
@@ -92,23 +92,23 @@ public abstract class AbstractTallMachineBlock extends AbstractMachineBlock
             }
         }
 
-        return super.playerWillDestroy(level, pos, state, player);
+        super.playerWillDestroy(level, pos, state, player);
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
+    public InteractionResult use(BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
         if (isUpper(state))
         {
             BlockPos below = pos.below();
             BlockState bs = level.getBlockState(below);
             if (!bs.is(this))
-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                return InteractionResult.PASS;
 
-            return useItemOn(stack, bs, level, below, player, hand, hitResult.withPosition(below));
+            return use(bs, level, below, player, hand, hitResult.withPosition(below));
         }
 
-        return super.useItemOn(stack, state, level, pos, player, hand, hitResult);
+        return super.use(state, level, pos, player, hand, hitResult);
     }
 
     @Override

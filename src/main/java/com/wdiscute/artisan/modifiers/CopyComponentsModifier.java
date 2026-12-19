@@ -1,18 +1,18 @@
 package com.wdiscute.artisan.modifiers;
 
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.artisan.machines.AbstractMachineBlockEntity;
 import com.wdiscute.artisan.registry.ArtisanModifiers;
 import com.wdiscute.utils.EntryOrTag;
 import com.wdiscute.utils.MaybeStack;
-import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.nikdo53.neobackports.registry.DeferredHolder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -20,13 +20,13 @@ import java.util.Optional;
 
 public class CopyComponentsModifier extends AbstractModifier
 {
-    List<DataComponentType<?>> components;
+    List<String> components;
     Optional<List<EntryOrTag<Item>>> inputs;
     Optional<List<EntryOrTag<Item>>> outputs;
 
     public static final MapCodec<CopyComponentsModifier> CODEC = RecordCodecBuilder.mapCodec(instance ->
             instance.group(
-                    BuiltInRegistries.DATA_COMPONENT_TYPE.byNameCodec().listOf().fieldOf("components").forGetter(o -> o.components),
+                    Codec.STRING.listOf().fieldOf("components").forGetter(o -> o.components),
                     EntryOrTag.listCodec(Registries.ITEM).optionalFieldOf("inputs").forGetter(o -> o.inputs),
                     EntryOrTag.listCodec(Registries.ITEM).optionalFieldOf("outputs").forGetter(o -> o.outputs)
             ).apply(instance, CopyComponentsModifier::new));
@@ -36,7 +36,7 @@ public class CopyComponentsModifier extends AbstractModifier
         this(List.of(), Optional.empty(), Optional.empty());
     }
 
-    public CopyComponentsModifier(List<DataComponentType<?>> components, Optional<List<EntryOrTag<Item>>> inputs, Optional<List<EntryOrTag<Item>>> outputs)
+    public CopyComponentsModifier(List<String> components, Optional<List<EntryOrTag<Item>>> inputs, Optional<List<EntryOrTag<Item>>> outputs)
     {
         this.components = components;
         this.inputs = inputs;
@@ -46,9 +46,9 @@ public class CopyComponentsModifier extends AbstractModifier
     @Override
     public List<ItemStack> modifyHarvestResult(AbstractMachineBlockEntity machine, List<ItemStack> results)
     {
-        for (DataComponentType<?> type : components)
+        for (String key : components)
         {
-            //first input that has the component
+            //first input that has the tag
             ItemStack from = ItemStack.EMPTY;
             for (MaybeStack stack : machine.items)
             {
@@ -56,7 +56,7 @@ public class CopyComponentsModifier extends AbstractModifier
                 if (inputs.isPresent())
                     if (!EntryOrTag.matchesAny(inputs.get(), input.getItemHolder(), BuiltInRegistries.ITEM)) continue;
 
-                if (from.isEmpty() && input.has(type))
+                if (from.isEmpty() && input.getTag() != null && input.getTag().contains(key))
                     from = input;
             }
 
@@ -67,24 +67,19 @@ public class CopyComponentsModifier extends AbstractModifier
                 if (outputs.isPresent())
                     if (!EntryOrTag.matchesAny(outputs.get(), result.getItemHolder(), BuiltInRegistries.ITEM)) continue;
 
-                copy(type, from, result);
+                result.getOrCreateTag().put(key, from.getTag().get(key).copy());
             }
         }
 
         return results;
     }
 
-    private static <T> void copy(DataComponentType<T> type, ItemStack from, ItemStack to)
-    {
-        to.set(type, from.get(type));
-    }
-
     @Override
     public List<Component> getDetails()
     {
         List<Component> names = new ArrayList<>();
-        for (DataComponentType<?> type : components)
-            names.add(Component.literal(String.valueOf(BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(type))));
+        for (String key : components)
+            names.add(Component.literal(key));
 
         List<Component> list = new ArrayList<>();
         list.add(detail("copies", join(names)));

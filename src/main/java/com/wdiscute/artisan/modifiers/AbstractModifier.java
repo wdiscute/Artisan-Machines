@@ -14,8 +14,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.neoforged.neoforge.common.Tags;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.nikdo53.neobackports.registry.DeferredHolder;
 
 import javax.annotation.Nullable;
 import java.util.ArrayList;
@@ -25,7 +24,7 @@ public abstract class AbstractModifier
 {
     public static final Codec<AbstractModifier> CODEC = ResourceLocation.CODEC
             .dispatch(mod -> mod.getRegistryHolderOrThrow().getId(),
-                    rl -> Artisan.MODIFIER_REGISTRY.get(rl).getCodecOrThrow());
+                    rl -> Artisan.MODIFIER_REGISTRY.get(rl).getCodecOrThrow().codec());
 
     public abstract MapCodec<? extends AbstractModifier> codec();
 
@@ -128,7 +127,9 @@ public abstract class AbstractModifier
 
     public static Component tagName(TagKey<?> tag)
     {
-        return Component.translatableWithFallback(Tags.getTagTranslationKey(tag), "#" + tag.location());
+        //tag.<registry>.<namespace>.<path>
+        String key = "tag." + tag.registry().location().getPath().replace("/", ".") + "." + tag.location().getNamespace() + "." + tag.location().getPath().replace("/", ".");
+        return Component.translatableWithFallback(key, "#" + tag.location());
     }
 
     public void onHarvest(AbstractMachineBlockEntity machine)

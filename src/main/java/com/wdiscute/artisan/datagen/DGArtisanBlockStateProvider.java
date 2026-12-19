@@ -13,11 +13,11 @@ import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
-import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
-import net.neoforged.neoforge.client.model.generators.ConfiguredModel;
-import net.neoforged.neoforge.client.model.generators.ModelFile;
-import net.neoforged.neoforge.common.data.ExistingFileHelper;
+import net.minecraftforge.client.model.generators.BlockModelBuilder;
+import net.minecraftforge.client.model.generators.BlockStateProvider;
+import net.minecraftforge.client.model.generators.ConfiguredModel;
+import net.minecraftforge.client.model.generators.ModelFile;
+import net.minecraftforge.common.data.ExistingFileHelper;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -89,7 +89,7 @@ public class DGArtisanBlockStateProvider extends BlockStateProvider
         {
             if (entry.getValue().startsWith("#")) continue;
 
-            ResourceLocation texture = ResourceLocation.parse(entry.getValue() + "_upgraded");
+            ResourceLocation texture = new ResourceLocation(entry.getValue() + "_upgraded");
             if (!existingFileHelper.exists(texture, PackType.CLIENT_RESOURCES, ".png", "textures")) continue;
 
             if (builder == null)

@@ -243,7 +243,7 @@ public class ArtisanJeiPlugin implements IModPlugin
         {
             if (!type.isValid(block.defaultBlockState())) continue;
 
-            MachineSettings data = type.builtInRegistryHolder().getData(ArtisanDataMaps.MACHINE_SETTINGS);
+            MachineSettings data = BuiltInRegistries.BLOCK_ENTITY_TYPE.wrapAsHolder(type).getData(ArtisanDataMaps.MACHINE_SETTINGS);
             if (data != null) return data.baseModifiers();
         }
         return List.of();
@@ -252,7 +252,7 @@ public class ArtisanJeiPlugin implements IModPlugin
     public static void addOutputsTooltip(ITooltipBuilder tooltip, List<ChancedStack> outputs)
     {
         //single guaranteed output
-        if (outputs.size() == 1 && outputs.getFirst().chance() >= 1) return;
+        if (outputs.size() == 1 && outputs.get(0).chance() >= 1) return;
 
         tooltip.add(Component.translatable("jemi.output.possible_outputs").withStyle(ChatFormatting.GOLD));
 
@@ -279,7 +279,7 @@ public class ArtisanJeiPlugin implements IModPlugin
 
         for (ChancedStack chanced : ChancedStack.flatten(outputs))
         {
-            MaybeStack stack = chanced.stacks().getFirst();
+            MaybeStack stack = chanced.stacks().get(0);
             if (stack.isEmpty()) continue;
 
             if (chanced.chance() >= 1)
@@ -288,7 +288,7 @@ public class ArtisanJeiPlugin implements IModPlugin
                 for (int i = 0; i < result.size(); i++)
                 {
                     ChancedStack existing = result.get(i);
-                    MaybeStack es = existing.stacks().getFirst();
+                    MaybeStack es = existing.stacks().get(0);
 
                     if (existing.chance() >= 1
                         && es.identifier().equals(stack.identifier())

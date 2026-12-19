@@ -10,7 +10,6 @@ import com.wdiscute.utils.EntryOrTag;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
@@ -21,7 +20,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
-import net.neoforged.neoforge.common.data.DataMapProvider;
+import net.nikdo53.neobackports.datagen.DataMapProvider;
 
 import java.util.List;
 import java.util.concurrent.CompletableFuture;
@@ -122,7 +121,7 @@ public class DGArtisanDataMapsProvider extends DataMapProvider
 
         //Enkephalin - Mayonnaise Machine
         ItemStack mayo = Items.WHITE_CARPET.getDefaultInstance();
-        mayo.set(DataComponents.CUSTOM_NAME, Component.literal("Supreme Mayo"));
+        mayo.setHoverName(Component.literal("Supreme Mayo"));
         itemUpgrades.add(ArtisanItems.ENKEPHALIN,
                 new MachineUpgrade(
                         ArtisanBlockEntities.MAYONNAISE_MACHINE.get(),
@@ -164,8 +163,8 @@ public class DGArtisanDataMapsProvider extends DataMapProvider
         var machineSettings = this.builder(ArtisanDataMaps.MACHINE_SETTINGS);
 
         ItemStack battery = Items.DIAMOND.getDefaultInstance();
-        battery.set(DataComponents.CUSTOM_NAME, Component.literal("Battery"));
-        machineSettings.add(ArtisanBlockEntities.CHARGING_ROD,
+        battery.setHoverName(Component.literal("Battery"));
+        machineSettings.add(ArtisanBlockEntities.CHARGING_ROD.getId(),
                 new MachineSettings(
                         List.of(new StartRecipeModifier(List.of(new ChancedStack(new MaybeStack(battery))), 8, 0.1f, true)),
                         1,

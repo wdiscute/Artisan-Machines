@@ -1,0 +1,27 @@
+{
+  "type": "artisan_machines:fish_smoker",
+  "chanced_results": [
+    {
+      "stacks": {
+        "data_components_patch": {
+          "Count": 1,
+          "id": "minecraft:cooked_cod"
+        },
+        "identifier": "minecraft:cooked_cod"
+      }
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "minecraft:cod"
+    }
+  ],
+  "modifiers": [
+    {
+      "type": "artisan_machines:quality"
+    }
+  ],
+  "processing_hours": 1,
+  "rank": 0,
+  "required_upgrades": []
+}

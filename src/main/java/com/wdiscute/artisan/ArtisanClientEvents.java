@@ -27,27 +27,29 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.api.distmarker.Dist;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent;
-import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.client.event.EntityRenderersEvent;
+import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
+import net.nikdo53.neobackports.event.RegisterMenuScreensEvent;
+import net.minecraftforge.client.event.RenderHighlightEvent;
+import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.ArrayList;
 import java.util.List;
 
-@EventBusSubscriber(modid = Artisan.MOD_ID, value = Dist.CLIENT)
+@Mod.EventBusSubscriber(modid = Artisan.MOD_ID, value = Dist.CLIENT)
 public class ArtisanClientEvents
 {
     static BlockPos mirroredCrack = null;
 
     @SubscribeEvent
-    public static void onClientTick(ClientTickEvent.Post event)
+    public static void onClientTick(TickEvent.ClientTickEvent event)
     {
+        if (event.phase != TickEvent.Phase.END) return;
+
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null || mc.gameMode == null)
             return;
@@ -123,7 +125,7 @@ public class ArtisanClientEvents
         if (!be.isWorking() && !tall)
             return;
 
-        float partial = event.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float partial = event.getPartialTick();
         float[] a = be.isWorking() ? MachineBlockRenderer.squish(pos, partial, !be.upgrades.isEmpty()) : new float[]{1, 1, 0};
         float sxz = a[0], sy = a[1], hop = a[2];
 
@@ -164,39 +166,43 @@ public class ArtisanClientEvents
         event.setCanceled(true);
     }
 
-    @SubscribeEvent
-    public static void registerBER(EntityRenderersEvent.RegisterRenderers event)
+    @Mod.EventBusSubscriber(modid = Artisan.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
+    public static class ModEvents
     {
-        event.registerBlockEntityRenderer(ArtisanBlockEntities.LOOM.get(), MachineBlockRenderer::new);
-        event.registerBlockEntityRenderer(ArtisanBlockEntities.CHEESE_PRESS.get(), MachineBlockRenderer::new);
-        event.registerBlockEntityRenderer(ArtisanBlockEntities.WINE_KEG.get(), MachineBlockRenderer::new);
-        event.registerBlockEntityRenderer(ArtisanBlockEntities.AGING_CASK.get(), MachineBlockRenderer::new);
-        event.registerBlockEntityRenderer(ArtisanBlockEntities.ANCIENT_CASK.get(), MachineBlockRenderer::new);
-        event.registerBlockEntityRenderer(ArtisanBlockEntities.CRYSTALARIUM.get(), MachineBlockRenderer::new);
-        event.registerBlockEntityRenderer(ArtisanBlockEntities.DELUXE_WORM_FARM.get(), MachineBlockRenderer::new);
-        event.registerBlockEntityRenderer(ArtisanBlockEntities.FISH_SMOKER.get(), MachineBlockRenderer::new);
-        event.registerBlockEntityRenderer(ArtisanBlockEntities.DEHYDRATOR.get(), MachineBlockRenderer::new);
-        event.registerBlockEntityRenderer(ArtisanBlockEntities.MAYONNAISE_MACHINE.get(), MachineBlockRenderer::new);
-        event.registerBlockEntityRenderer(ArtisanBlockEntities.PRESERVES_JAR.get(), MachineBlockRenderer::new);
-        event.registerBlockEntityRenderer(ArtisanBlockEntities.SEED_MAKER.get(), MachineBlockRenderer::new);
-        event.registerBlockEntityRenderer(ArtisanBlockEntities.RECYCLING_MACHINE.get(), MachineBlockRenderer::new);
-        event.registerBlockEntityRenderer(ArtisanBlockEntities.BAIT_MAKER.get(), MachineBlockRenderer::new);
-        event.registerBlockEntityRenderer(ArtisanBlockEntities.OIL_MAKER.get(), MachineBlockRenderer::new);
-        event.registerBlockEntityRenderer(ArtisanBlockEntities.CHARGING_ROD.get(), MachineBlockRenderer::new);
-        event.registerBlockEntityRenderer(ArtisanBlockEntities.ESPRESSO_MACHINE.get(), MachineBlockRenderer::new);
-        event.registerBlockEntityRenderer(ArtisanBlockEntities.TAPPER.get(), MachineBlockRenderer::new);
-        event.registerBlockEntityRenderer(ArtisanBlockEntities.MUSHROOM_LOG.get(), MachineBlockRenderer::new);
-    }
+        @SubscribeEvent
+        public static void registerBER(EntityRenderersEvent.RegisterRenderers event)
+        {
+            event.registerBlockEntityRenderer(ArtisanBlockEntities.LOOM.get(), MachineBlockRenderer::new);
+            event.registerBlockEntityRenderer(ArtisanBlockEntities.CHEESE_PRESS.get(), MachineBlockRenderer::new);
+            event.registerBlockEntityRenderer(ArtisanBlockEntities.WINE_KEG.get(), MachineBlockRenderer::new);
+            event.registerBlockEntityRenderer(ArtisanBlockEntities.AGING_CASK.get(), MachineBlockRenderer::new);
+            event.registerBlockEntityRenderer(ArtisanBlockEntities.ANCIENT_CASK.get(), MachineBlockRenderer::new);
+            event.registerBlockEntityRenderer(ArtisanBlockEntities.CRYSTALARIUM.get(), MachineBlockRenderer::new);
+            event.registerBlockEntityRenderer(ArtisanBlockEntities.DELUXE_WORM_FARM.get(), MachineBlockRenderer::new);
+            event.registerBlockEntityRenderer(ArtisanBlockEntities.FISH_SMOKER.get(), MachineBlockRenderer::new);
+            event.registerBlockEntityRenderer(ArtisanBlockEntities.DEHYDRATOR.get(), MachineBlockRenderer::new);
+            event.registerBlockEntityRenderer(ArtisanBlockEntities.MAYONNAISE_MACHINE.get(), MachineBlockRenderer::new);
+            event.registerBlockEntityRenderer(ArtisanBlockEntities.PRESERVES_JAR.get(), MachineBlockRenderer::new);
+            event.registerBlockEntityRenderer(ArtisanBlockEntities.SEED_MAKER.get(), MachineBlockRenderer::new);
+            event.registerBlockEntityRenderer(ArtisanBlockEntities.RECYCLING_MACHINE.get(), MachineBlockRenderer::new);
+            event.registerBlockEntityRenderer(ArtisanBlockEntities.BAIT_MAKER.get(), MachineBlockRenderer::new);
+            event.registerBlockEntityRenderer(ArtisanBlockEntities.OIL_MAKER.get(), MachineBlockRenderer::new);
+            event.registerBlockEntityRenderer(ArtisanBlockEntities.CHARGING_ROD.get(), MachineBlockRenderer::new);
+            event.registerBlockEntityRenderer(ArtisanBlockEntities.ESPRESSO_MACHINE.get(), MachineBlockRenderer::new);
+            event.registerBlockEntityRenderer(ArtisanBlockEntities.TAPPER.get(), MachineBlockRenderer::new);
+            event.registerBlockEntityRenderer(ArtisanBlockEntities.MUSHROOM_LOG.get(), MachineBlockRenderer::new);
+        }
 
-    @SubscribeEvent
-    public static void registerTooltipComponents(RegisterClientTooltipComponentFactoriesEvent event)
-    {
-        event.register(ItemLineTooltip.class, ItemLineTooltip.Client::new);
-    }
+        @SubscribeEvent
+        public static void registerTooltipComponents(RegisterClientTooltipComponentFactoriesEvent event)
+        {
+            event.register(ItemLineTooltip.class, ItemLineTooltip.Client::new);
+        }
 
-    @SubscribeEvent
-    public static void registerScreens(RegisterMenuScreensEvent event)
-    {
-        event.register(ArtisanMenuTypes.HOPPER.get(), HopperScreen::new);
+        @SubscribeEvent
+        public static void registerScreens(RegisterMenuScreensEvent event)
+        {
+            event.register(ArtisanMenuTypes.HOPPER.get(), HopperScreen::new);
+        }
     }
 }

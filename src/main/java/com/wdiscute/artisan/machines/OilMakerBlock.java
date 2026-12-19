@@ -19,7 +19,7 @@ public class OilMakerBlock extends AbstractMachineBlock
     {
         super(p
                 .destroyTime(2)
-                .sound(SoundType.COPPER_BULB)
+                .sound(SoundType.COPPER)
         );
     }
 
@@ -60,7 +60,7 @@ public class OilMakerBlock extends AbstractMachineBlock
     );
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
     {
         return switch (state.getOptionalValue(FACING).orElse(Direction.NORTH))
         {

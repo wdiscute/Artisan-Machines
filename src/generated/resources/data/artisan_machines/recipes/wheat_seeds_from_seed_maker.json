@@ -1,0 +1,39 @@
+{
+  "type": "artisan_machines:seed_maker",
+  "chanced_results": [
+    {
+      "stacks": {
+        "count": 10,
+        "data_components_patch": {
+          "Count": 10,
+          "id": "minecraft:wheat_seeds"
+        },
+        "identifier": "minecraft:wheat_seeds"
+      }
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "minecraft:grass"
+    },
+    {
+      "item": "minecraft:grass"
+    },
+    {
+      "item": "minecraft:grass"
+    }
+  ],
+  "modifiers": [
+    {
+      "type": "artisan_machines:add_random_to_output",
+      "chance": 0.5,
+      "stacks": [],
+      "tags": [
+        "#minecraft:villager_plantable_seeds"
+      ]
+    }
+  ],
+  "processing_hours": 2,
+  "rank": 0,
+  "required_upgrades": []
+}

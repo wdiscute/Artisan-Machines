@@ -28,7 +28,7 @@ public class DehydratorBlock extends AbstractMachineBlock
     private static final VoxelShape SHAPE_WE = Block.box(3.0, 0.0, 1.0, 13.0, 16.0, 15.0);
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
     {
         Direction dir = state.getOptionalValue(FACING).orElse(Direction.NORTH);
         if (dir.equals(Direction.NORTH) || dir.equals(Direction.SOUTH))

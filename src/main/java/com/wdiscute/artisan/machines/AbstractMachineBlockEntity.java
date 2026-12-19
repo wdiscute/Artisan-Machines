@@ -12,7 +12,6 @@ import com.wdiscute.artisan.upgrades.MachineUpgrade;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.ValueHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
@@ -28,7 +27,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.common.NeoForge;
+import net.minecraftforge.common.MinecraftForge;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -111,7 +110,9 @@ public abstract class AbstractMachineBlockEntity extends BlockEntity
         for (AbstractModifier modifier : playerModifiers)
             results = modifier.modifyHarvestResult(this, results);
 
-        return NeoForge.EVENT_BUS.post(new MachineEvent.HarvestResults(this, playerModifiers, results)).results;
+        MachineEvent.HarvestResults event = new MachineEvent.HarvestResults(this, playerModifiers, results);
+        MinecraftForge.EVENT_BUS.post(event);
+        return event.results;
     }
 
     public List<ItemStack> harvest(List<AbstractModifier> playerModifiers)
@@ -140,7 +141,7 @@ public abstract class AbstractMachineBlockEntity extends BlockEntity
         finishedRecipeModifiers.forEach(o -> o.onFinishedHarvest(this));
         sync();
 
-        NeoForge.EVENT_BUS.post(new MachineEvent.Harvested(this, playerModifiers, results));
+        MinecraftForge.EVENT_BUS.post(new MachineEvent.Harvested(this, playerModifiers, results));
 
         return results;
     }
@@ -184,7 +185,8 @@ public abstract class AbstractMachineBlockEntity extends BlockEntity
 
     public boolean startRecipe(AbstractArtisanRecipe recipe)
     {
-        MachineEvent.StartRecipe event = NeoForge.EVENT_BUS.post(new MachineEvent.StartRecipe(this, recipe));
+        MachineEvent.StartRecipe event = new MachineEvent.StartRecipe(this, recipe);
+        MinecraftForge.EVENT_BUS.post(event);
         if (event.isCanceled()) return false;
 
         recipeModifiers = event.modifiers;
@@ -296,16 +298,16 @@ public abstract class AbstractMachineBlockEntity extends BlockEntity
             }
 
             level.setBlockAndUpdate(worldPosition, state.setValue(AbstractMachineBlock.STATE, AbstractMachineBlock.State.HARVESTABLE));
-            NeoForge.EVENT_BUS.post(new MachineEvent.Finished(this));
+            MinecraftForge.EVENT_BUS.post(new MachineEvent.Finished(this));
         }
 
         sync();
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
+    protected void saveAdditional(CompoundTag tag)
     {
-        super.saveAdditional(tag, registries);
+        super.saveAdditional(tag);
         ValueHelper.store("last_tick_hour", Codec.LONG, lastTickHour, tag);
         ValueHelper.store("hours_remaining", Codec.INT, hoursRemaining, tag);
         ValueHelper.store("total_hours", Codec.INT, totalHours, tag);
@@ -313,13 +315,13 @@ public abstract class AbstractMachineBlockEntity extends BlockEntity
         ValueHelper.store("upgrades", MaybeStack.CODEC.listOf(), upgrades, tag);
         ValueHelper.store("items", MaybeStack.CODEC.listOf(), items, tag);
         ValueHelper.store("result", ChancedStack.CODEC.listOf(), recipeResult, tag);
-        ValueHelper.store("recipe_modifiers", AbstractModifier.CODEC.listOf(), recipeModifiers, tag, registries);
+        ValueHelper.store("recipe_modifiers", AbstractModifier.CODEC.listOf(), recipeModifiers, tag);
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
+    public void load(CompoundTag tag)
     {
-        super.loadAdditional(tag, registries);
+        super.load(tag);
         lastTickHour =  ValueHelper.read("last_tick_hour", Codec.LONG, tag).orElse(-1L);
         hoursRemaining = ValueHelper.read("hours_remaining", Codec.INT, tag).orElse(-1);
         totalHours = ValueHelper.read("total_hours", Codec.INT, tag).orElse(-1);
@@ -328,7 +330,7 @@ public abstract class AbstractMachineBlockEntity extends BlockEntity
         invalidateModifierCache();
         items = new ArrayList<>(ValueHelper.read("items", MaybeStack.CODEC.listOf(), tag).orElse(List.of()));
         recipeResult = new ArrayList<>(ValueHelper.read("result", ChancedStack.CODEC.listOf(), tag).orElse(List.of()));
-        recipeModifiers = ValueHelper.read("recipe_modifiers", AbstractModifier.CODEC.listOf(), tag, registries).orElse(List.of());
+        recipeModifiers = ValueHelper.read("recipe_modifiers", AbstractModifier.CODEC.listOf(), tag).orElse(List.of());
     }
 
     @Override
@@ -338,9 +340,9 @@ public abstract class AbstractMachineBlockEntity extends BlockEntity
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries)
+    public CompoundTag getUpdateTag()
     {
-        return saveWithoutMetadata(registries);
+        return saveWithoutMetadata();
     }
 
     private int getTickOffset(Level level)

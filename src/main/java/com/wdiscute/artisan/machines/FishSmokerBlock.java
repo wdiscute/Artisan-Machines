@@ -27,7 +27,7 @@ public class FishSmokerBlock extends AbstractTallMachineBlock
     private static final VoxelShape SHAPE_UPPER_EW = Block.box(4.0, 0.0, 1.0, 12.0, 12.0, 15.0);
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
     {
         boolean upper = isUpper(state);
 

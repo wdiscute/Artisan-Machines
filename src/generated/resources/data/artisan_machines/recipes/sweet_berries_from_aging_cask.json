@@ -1,0 +1,56 @@
+{
+  "type": "artisan_machines:aging_cask",
+  "chanced_results": [
+    {
+      "stacks": {
+        "data_components_patch": {
+          "Count": 1,
+          "id": "minecraft:sweet_berries",
+          "tag": {
+            "display": {
+              "Name": "{\"text\":\"Aged Berries\"}"
+            }
+          }
+        },
+        "identifier": "minecraft:sweet_berries"
+      }
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "minecraft:sweet_berries"
+    },
+    {
+      "item": "minecraft:sugar"
+    }
+  ],
+  "modifiers": [
+    {
+      "type": "artisan_machines:conditional",
+      "conditions": {
+        "sees_sky": true,
+        "time": "day"
+      },
+      "modifiers": [
+        {
+          "type": "artisan_machines:pause"
+        }
+      ]
+    },
+    {
+      "type": "artisan_machines:conditional",
+      "conditions": {
+        "max_y": 0
+      },
+      "modifiers": [
+        {
+          "type": "artisan_machines:processing_time_multiplier",
+          "multiplier": 0.5
+        }
+      ]
+    }
+  ],
+  "processing_hours": 40,
+  "rank": 0,
+  "required_upgrades": []
+}

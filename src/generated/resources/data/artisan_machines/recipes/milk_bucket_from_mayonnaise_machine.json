@@ -1,0 +1,34 @@
+{
+  "type": "artisan_machines:mayonnaise_machine",
+  "chanced_results": [
+    {
+      "stacks": {
+        "data_components_patch": {
+          "Count": 1,
+          "id": "minecraft:milk_bucket",
+          "tag": {
+            "display": {
+              "Name": "{\"text\":\"Mayo (for real)\"}"
+            }
+          }
+        },
+        "identifier": "minecraft:milk_bucket"
+      }
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "minecraft:egg"
+    }
+  ],
+  "modifiers": [
+    {
+      "type": "artisan_machines:loot_table",
+      "chance": 0.1,
+      "loot_table": "minecraft:chests/village/village_butcher"
+    }
+  ],
+  "processing_hours": 4,
+  "rank": 0,
+  "required_upgrades": []
+}

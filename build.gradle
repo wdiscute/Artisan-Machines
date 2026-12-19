@@ -35,12 +35,6 @@ repositories
                 url = 'https://nikdo53.github.io'
             }
 
-            //wd github
-            maven {
-                name = 'wd Maven'
-                url = 'https://wdiscute.github.io'
-            }
-
             repositories {
                 exclusiveContent {
                     forRepository {

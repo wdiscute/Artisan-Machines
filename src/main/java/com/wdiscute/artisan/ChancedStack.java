@@ -4,11 +4,10 @@ import com.mojang.datafixers.util.Either;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.utils.MaybeStack;
-import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
+import net.nikdo53.neobackports.io.StreamCodec;
+import net.nikdo53.neobackports.io.utils.ByteBufCodecs;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,7 +28,7 @@ public record ChancedStack(List<MaybeStack> stacks, float chance, boolean stopOn
             instance.group(
                     //single stack or list of stacks
                     Codec.either(MaybeStack.CODEC.listOf(), MaybeStack.CODEC)
-                            .xmap(o -> o.map(list -> list, List::of), o -> o.size() == 1 ? Either.right(o.getFirst()) : Either.left(o))
+                            .xmap(o -> o.map(list -> list, List::of), o -> o.size() == 1 ? Either.right(o.get(0)) : Either.left(o))
                             .fieldOf("stacks").forGetter(ChancedStack::stacks),
                     Codec.FLOAT.optionalFieldOf("chance", 1f).forGetter(ChancedStack::chance),
                     Codec.BOOL.optionalFieldOf("stop_on_success", false).forGetter(ChancedStack::stopOnSuccess)
@@ -37,20 +36,20 @@ public record ChancedStack(List<MaybeStack> stacks, float chance, boolean stopOn
 
     public static final Codec<List<ChancedStack>> LIST_CODEC = CODEC.listOf();
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, ChancedStack> STREAM_CODEC = StreamCodec.composite(
+    public static final StreamCodec<ChancedStack> STREAM_CODEC = StreamCodec.composite(
             MaybeStack.STREAM_CODEC.apply(ByteBufCodecs.list()), o -> o.stacks,
             ByteBufCodecs.FLOAT, o -> o.chance,
             ByteBufCodecs.BOOL, o -> o.stopOnSuccess,
             ChancedStack::new
     );
 
-    public static final StreamCodec<RegistryFriendlyByteBuf, List<ChancedStack>> LIST_STREAM_CODEC =
+    public static final StreamCodec<List<ChancedStack>> LIST_STREAM_CODEC =
             STREAM_CODEC.apply(ByteBufCodecs.list());
 
     public ItemStack firstStack()
     {
         if (stacks.isEmpty()) return ItemStack.EMPTY;
-        return stacks.getFirst().toStack();
+        return stacks.get(0).toStack();
     }
 
     public List<ItemStack> toStacks()

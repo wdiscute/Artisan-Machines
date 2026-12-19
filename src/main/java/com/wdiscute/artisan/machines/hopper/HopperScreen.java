@@ -11,8 +11,8 @@ import net.minecraft.world.entity.player.Inventory;
 
 public class HopperScreen extends AbstractContainerScreen<HopperMenu>
 {
-    private static final ScreenUtils.Image BACKGROUND = new ScreenUtils.Image(ResourceLocation.withDefaultNamespace("textures/gui/container/dispenser.png"), 256, 256);
-    private static final ScreenUtils.Image FURNACE = new ScreenUtils.Image(ResourceLocation.withDefaultNamespace("textures/gui/container/furnace.png"), 256, 256);
+    private static final ScreenUtils.Image BACKGROUND = new ScreenUtils.Image(new ResourceLocation("textures/gui/container/dispenser.png"), 256, 256);
+    private static final ScreenUtils.Image FURNACE = new ScreenUtils.Image(new ResourceLocation("textures/gui/container/furnace.png"), 256, 256);
     private static final ScreenUtils.Image FIRE = new ScreenUtils.Image(Artisan.rl("textures/gui/hopper/lit_progress.png"), 14, 14);
 
     public HopperScreen(HopperMenu menu, Inventory playerInventory, Component title)

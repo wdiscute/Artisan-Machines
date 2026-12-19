@@ -1,0 +1,28 @@
+{
+  "type": "artisan_machines:ancient_cask",
+  "chanced_results": [
+    {
+      "stacks": {
+        "data_components_patch": {
+          "Count": 1,
+          "id": "minecraft:dragon_breath"
+        },
+        "identifier": "minecraft:dragon_breath"
+      }
+    }
+  ],
+  "ingredients": [
+    {
+      "item": "minecraft:sweet_berries"
+    }
+  ],
+  "modifiers": [
+    {
+      "type": "artisan_machines:experience",
+      "experience": 10
+    }
+  ],
+  "processing_hours": 48,
+  "rank": 0,
+  "required_upgrades": []
+}

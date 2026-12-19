@@ -34,7 +34,7 @@ public class RecyclingMachineBlock extends AbstractMachineBlock
     );
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
     {
         Direction dir = state.getOptionalValue(FACING).orElse(Direction.NORTH);
         if (dir.equals(Direction.NORTH) || dir.equals(Direction.SOUTH))

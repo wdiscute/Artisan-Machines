@@ -39,7 +39,7 @@ public class ChargingRodBlock extends AbstractMachineBlock
     );
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
     {
         if (state.getOptionalValue(STATE).orElse(State.IDLE).equals(State.IDLE))
             return SHAPE_IDLE;

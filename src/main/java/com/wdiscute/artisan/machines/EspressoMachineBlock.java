@@ -76,7 +76,7 @@ public class EspressoMachineBlock extends AbstractMachineBlock
     );
 
     @Override
-    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
+    public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context)
     {
         Direction dir = state.getOptionalValue(FACING).orElse(Direction.NORTH);
         boolean idle = state.getOptionalValue(STATE).orElse(State.IDLE).equals(State.IDLE);
