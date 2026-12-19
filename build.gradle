@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.121'
+    id 'net.neoforged.moddev' version '2.0.142'
     id 'idea'
 }
 
@@ -45,17 +45,17 @@ repositories
 
 dependencies {
     //fancy tab sections
-    jarJar(implementation("maven.modrinth:fancytabsections:6.2-NEOFORGE-1.21.1"))
+    jarJar(implementation("maven.modrinth:fancytabsections:6.2-NEOFORGE-26.1.2"))
 
     //wdutils
-    jarJar(implementation("com.wdiscute:wdUtils:3.4-NEOFORGE-1.21.1"))
+    jarJar(implementation("com.wdiscute:wdUtils:3.5-NEOFORGE-26.1.2"))
 
     //quality foods compat
-    compileOnly("maven.modrinth:quality-food:vLFBpk1n")
-    runtimeOnly("maven.modrinth:quality-food:vLFBpk1n")
+    compileOnly("maven.modrinth:quality-food:tlG2iyXH")
+    runtimeOnly("maven.modrinth:quality-food:tlG2iyXH")
 
     //EMI
-    compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
+    //compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
     //runtimeOnly "dev.emi:emi-neoforge:${emi_version}"
 
     //JEI
@@ -67,8 +67,8 @@ dependencies {
     runtimeOnly "maven.modrinth:jade:${jade_version}"
 
     //shaders + sodium
-    implementation "curse.maven:sodium-394468:6382651"
-    implementation "curse.maven:irisshaders-455508:6661598"
+    implementation "maven.modrinth:AANobbMI:UETw0GTI"
+    implementation "maven.modrinth:YL57xq9U:BO8hxvMR"
 }
 
 publishing {
@@ -106,18 +106,13 @@ base {
 }
 
 java {
-    toolchain.languageVersion = JavaLanguageVersion.of(21)
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
     withSourcesJar()
     withJavadocJar()
 }
 
 neoForge {
     version = project.neo_version
-
-    parchment {
-        mappingsVersion = project.parchment_mappings_version
-        minecraftVersion = project.parchment_minecraft_version
-    }
 
     runs {
         client {
@@ -139,7 +134,7 @@ neoForge {
         }
 
         data {
-            data()
+            clientData()
 
             programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
         }
@@ -170,7 +165,6 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             minecraft_version      : minecraft_version,
             minecraft_version_range: minecraft_version_range,
             neo_version            : neo_version,
-            loader_version_range   : loader_version_range,
             mod_id                 : mod_id,
             mod_name               : mod_name,
             mod_license            : mod_license,
