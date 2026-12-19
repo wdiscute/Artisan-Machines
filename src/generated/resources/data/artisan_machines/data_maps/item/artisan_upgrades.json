@@ -39,8 +39,7 @@
                 "item": "minecraft:diamond"
               },
               "transmuted": {
-                "Count": 1,
-                "id": "minecraft:diamond_block"
+                "identifier": "minecraft:diamond_block"
               }
             }
           ]
@@ -78,13 +77,16 @@
           "chance": 1.0,
           "stacks": [
             {
-              "Count": 1,
-              "id": "minecraft:white_carpet",
-              "tag": {
-                "display": {
-                  "Name": "{\"text\":\"Supreme Mayo\"}"
+              "data_components_patch": {
+                "Count": 1,
+                "id": "minecraft:white_carpet",
+                "tag": {
+                  "display": {
+                    "Name": "{\"text\":\"Supreme Mayo\"}"
+                  }
                 }
-              }
+              },
+              "identifier": "minecraft:white_carpet"
             }
           ],
           "tags": []
@@ -143,8 +145,7 @@
                 "item": "minecraft:yellow_wool"
               },
               "transmuted": {
-                "Count": 1,
-                "id": "minecraft:yellow_glazed_terracotta"
+                "identifier": "minecraft:yellow_glazed_terracotta"
               }
             }
           ]

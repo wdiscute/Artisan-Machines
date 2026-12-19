@@ -35,8 +35,7 @@
             "item": "minecraft:sea_pickle"
           },
           "transmuted": {
-            "Count": 1,
-            "id": "minecraft:slime_ball"
+            "identifier": "minecraft:slime_ball"
           }
         }
       ]
