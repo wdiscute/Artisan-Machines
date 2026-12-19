@@ -58,7 +58,7 @@ dependencies {
     jarJar(modImplementation("maven.modrinth:fancytabsections:6.3-FORGE-1.20.1"))
 
     //wdutils
-    jarJar(modImplementation("com.wdiscute:wdUtils:3.4-FORGE-1.20.1"))
+    jarJar(modImplementation("com.wdiscute:wdUtils:3.5-FORGE-1.20.1"))
 
     //quality foods compat
     modCompileOnly("maven.modrinth:quality-food:co59aDRX")

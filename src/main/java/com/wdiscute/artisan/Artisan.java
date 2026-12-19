@@ -3,6 +3,7 @@ package com.wdiscute.artisan;
 import com.mojang.logging.LogUtils;
 import com.wdiscute.artisan.modifiers.AbstractModifier;
 import com.wdiscute.artisan.registry.*;
+import com.wdiscute.utils.Utils;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
@@ -56,5 +57,6 @@ public class Artisan
 
         context.registerConfig(ModConfig.Type.CLIENT, ArtisanConfig.SPEC);
         context.registerConfig(ModConfig.Type.SERVER, ArtisanConfig.SPEC_SERVER);
+        Utils.registerConfigScreen(0xFFff9a8f);
     }
 }
