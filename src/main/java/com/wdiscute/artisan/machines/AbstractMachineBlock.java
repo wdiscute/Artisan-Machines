@@ -80,7 +80,7 @@ public abstract class AbstractMachineBlock extends BaseEntityBlock
         //idle state interaction logic
         if (blockState.getValue(STATE).equals(State.IDLE))
         {
-            //"place upgrade" checks ⏬
+            //"place upgrade" checks
             //if the item has a machine upgrade
             MachineUpgrade machineUpgrade = ArtisanDataMaps.getOrDefault(stack);
             if (!machineUpgrade.equals(MachineUpgrade.EMPTY))
