@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -41,7 +42,8 @@ public interface ArtisanMachinesAPI
     //`--'                  `---'
 
     /**
-     * Gets a player's modifiers. They apply when the player harvests by hand and in hoppers the player placed.
+     * Gets a player's stored modifiers. They apply when the player harvests by hand and in hoppers the player placed.
+     * Modifiers from mob effects aren't included, see {@link #getAllPlayerModifiers(Player)}.
      *
      * @param player the player
      * @return the modifiers, never null
@@ -49,6 +51,18 @@ public interface ArtisanMachinesAPI
     static List<AbstractModifier> getPlayerModifiers(Player player)
     {
         return player.getData(ArtisanDataAttachments.MODIFIERS);
+    }
+
+    /**
+     * Gets every modifier that applies to a player: the stored ones plus the ones from active mob effects,
+     * added once per effect level.
+     *
+     * @param player the player
+     * @return the modifiers, never null
+     */
+    static List<AbstractModifier> getAllPlayerModifiers(Player player)
+    {
+        return AbstractModifier.getPlayerModifiers(player);
     }
 
     /**
@@ -360,7 +374,7 @@ public interface ArtisanMachinesAPI
 
         List<AbstractModifier> playerModifiers = List.of();
         if (player != null)
-            playerModifiers = getPlayerModifiers(player);
+            playerModifiers = getAllPlayerModifiers(player);
 
         return machine.harvest(playerModifiers);
     }
@@ -418,6 +432,17 @@ public interface ArtisanMachinesAPI
     static int getHopperCharges(ItemStack stack)
     {
         return ArtisanDataMaps.getHopperCharges(stack);
+    }
+
+    /**
+     * Gets the modifiers a mob effect gives players, from the {@code artisan_machines:modifiers} data map.
+     *
+     * @param effect the mob effect
+     * @return the modifiers per effect level, or an empty list if it has none
+     */
+    static List<AbstractModifier> getEffectModifiers(MobEffect effect)
+    {
+        return ArtisanDataMaps.getEffectModifiers(effect);
     }
 
     /**

@@ -3,18 +3,13 @@ package com.wdiscute.artisan.registry;
 import com.mojang.serialization.Codec;
 import com.wdiscute.artisan.Artisan;
 import com.wdiscute.artisan.ChancedStack;
-import com.wdiscute.artisan.machines.AbstractMachineBlockEntity;
 import com.wdiscute.artisan.modifiers.AbstractModifier;
 import com.wdiscute.artisan.upgrades.MachineSettings;
 import com.wdiscute.artisan.upgrades.MachineUpgrade;
 import com.wdiscute.utils.Utils;
-import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
@@ -48,6 +43,10 @@ public interface ArtisanDataMaps
             Artisan.rl("mushroom_log"), Registries.BLOCK, Utils.Duo.codec(ChancedStack.CODEC, "result", Codec.INT, "priority")
     ).synced(Utils.Duo.codec(ChancedStack.CODEC, "result", Codec.INT, "priority"), true).build();
 
+    DataMapType<MobEffect, List<AbstractModifier>> EFFECT_MODIFIERS = DataMapType.builder(
+            Artisan.rl("modifiers"), Registries.MOB_EFFECT, AbstractModifier.CODEC.listOf()
+    ).synced(AbstractModifier.CODEC.listOf(), true).build();
+
     static MachineUpgrade getOrDefault(ItemStack stack)
     {
         MachineUpgrade data = stack.getItemHolder().getData(ARTISAN_UPGRADES);
@@ -77,6 +76,13 @@ public interface ArtisanDataMaps
     static @Nullable Utils.Duo<ChancedStack, Integer> getMushroomLog(BlockState bs)
     {
         return bs.getBlockHolder().getData(MUSHROOM_LOG);
+    }
+
+    static List<AbstractModifier> getEffectModifiers(MobEffect effect)
+    {
+        List<AbstractModifier> data = BuiltInRegistries.MOB_EFFECT.wrapAsHolder(effect).getData(EFFECT_MODIFIERS);
+        if (data == null) return List.of();
+        return data;
     }
 
 
