@@ -9,9 +9,7 @@
     }
   ],
   "ingredients": [
-    {
-      "item": "minecraft:emerald"
-    }
+    "minecraft:emerald"
   ],
   "modifiers": [
     {

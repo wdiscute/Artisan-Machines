@@ -8,9 +8,7 @@
     }
   ],
   "ingredients": [
-    {
-      "item": "minecraft:salmon"
-    }
+    "minecraft:salmon"
   ],
   "modifiers": [
     {

@@ -51,7 +51,7 @@ public class RefundInputsModifier extends AbstractModifier
         {
             ItemStack input = stack.toStack();
             if (inputs.isPresent())
-                if (!EntryOrTag.matchesAny(inputs.get(), input.getItemHolder(), BuiltInRegistries.ITEM)) continue;
+                if (!EntryOrTag.matchesAny(inputs.get(), input.typeHolder(), BuiltInRegistries.ITEM)) continue;
 
             if (random.nextFloat() < chance)
                 results.add(input.copy());

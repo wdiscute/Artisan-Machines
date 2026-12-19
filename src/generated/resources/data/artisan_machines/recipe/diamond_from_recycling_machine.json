@@ -40,21 +40,11 @@
     }
   ],
   "ingredients": [
-    {
-      "tag": "minecraft:stone_crafting_materials"
-    },
-    {
-      "tag": "minecraft:stone_crafting_materials"
-    },
-    {
-      "tag": "minecraft:stone_crafting_materials"
-    },
-    {
-      "tag": "minecraft:stone_crafting_materials"
-    },
-    {
-      "tag": "minecraft:stone_crafting_materials"
-    }
+    "#minecraft:stone_crafting_materials",
+    "#minecraft:stone_crafting_materials",
+    "#minecraft:stone_crafting_materials",
+    "#minecraft:stone_crafting_materials",
+    "#minecraft:stone_crafting_materials"
   ],
   "modifiers": [
     {

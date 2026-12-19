@@ -54,7 +54,7 @@ public class CopyComponentsModifier extends AbstractModifier
             {
                 ItemStack input = stack.toStack();
                 if (inputs.isPresent())
-                    if (!EntryOrTag.matchesAny(inputs.get(), input.getItemHolder(), BuiltInRegistries.ITEM)) continue;
+                    if (!EntryOrTag.matchesAny(inputs.get(), input.typeHolder(), BuiltInRegistries.ITEM)) continue;
 
                 if (from.isEmpty() && input.has(type))
                     from = input;
@@ -65,7 +65,7 @@ public class CopyComponentsModifier extends AbstractModifier
             for (ItemStack result : results)
             {
                 if (outputs.isPresent())
-                    if (!EntryOrTag.matchesAny(outputs.get(), result.getItemHolder(), BuiltInRegistries.ITEM)) continue;
+                    if (!EntryOrTag.matchesAny(outputs.get(), result.typeHolder(), BuiltInRegistries.ITEM)) continue;
 
                 copy(type, from, result);
             }

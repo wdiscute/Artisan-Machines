@@ -4,16 +4,14 @@
     {
       "stacks": {
         "data_components_patch": {
-          "minecraft:item_name": "\"Espresso\""
+          "minecraft:item_name": "Espresso"
         },
         "identifier": "minecraft:honey_bottle"
       }
     }
   ],
   "ingredients": [
-    {
-      "item": "minecraft:cocoa_beans"
-    }
+    "minecraft:cocoa_beans"
   ],
   "modifiers": [
     {
@@ -25,7 +23,7 @@
         {
           "type": "artisan_machines:set_components",
           "components": {
-            "minecraft:item_name": "\"Midnight Espresso\"",
+            "minecraft:item_name": "Midnight Espresso",
             "minecraft:rarity": "epic"
           }
         }

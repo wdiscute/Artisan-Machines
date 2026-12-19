@@ -23,9 +23,7 @@
     }
   ],
   "ingredients": [
-    {
-      "item": "minecraft:sweet_berries"
-    }
+    "minecraft:sweet_berries"
   ],
   "modifiers": [
     {
@@ -46,8 +44,6 @@
   "processing_hours": 48,
   "rank": 0,
   "required_upgrades": [
-    {
-      "item": "artisan_machines:inserter"
-    }
+    "artisan_machines:inserter"
   ]
 }

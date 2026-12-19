@@ -35,12 +35,9 @@
           "transmutations": [
             {
               "chance": 0.1,
-              "original": {
-                "item": "minecraft:diamond"
-              },
+              "original": "minecraft:diamond",
               "transmuted": {
-                "count": 1,
-                "id": "minecraft:diamond_block"
+                "identifier": "minecraft:diamond_block"
               }
             }
           ]
@@ -78,11 +75,10 @@
           "chance": 1.0,
           "stacks": [
             {
-              "components": {
-                "minecraft:custom_name": "\"Supreme Mayo\""
+              "data_components_patch": {
+                "minecraft:custom_name": "Supreme Mayo"
               },
-              "count": 1,
-              "id": "minecraft:white_carpet"
+              "identifier": "minecraft:white_carpet"
             }
           ],
           "tags": []
@@ -137,12 +133,9 @@
           "transmutations": [
             {
               "chance": 1.0,
-              "original": {
-                "item": "minecraft:yellow_wool"
-              },
+              "original": "minecraft:yellow_wool",
               "transmuted": {
-                "count": 1,
-                "id": "minecraft:yellow_glazed_terracotta"
+                "identifier": "minecraft:yellow_glazed_terracotta"
               }
             }
           ]

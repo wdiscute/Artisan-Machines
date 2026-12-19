@@ -58,7 +58,7 @@ public record MachineCondition
     {
         List<Component> list = new ArrayList<>();
         if (dimensions.isPresent())
-            list.add(AbstractModifier.detail("dimensions", AbstractModifier.join(dimensions.get().stream().map(o -> (Component) Component.literal(o.location().toString())).toList())));
+            list.add(AbstractModifier.detail("dimensions", AbstractModifier.join(dimensions.get().stream().map(o -> (Component) Component.literal(o.identifier().toString())).toList())));
         if (biomes.isPresent())
             list.add(AbstractModifier.detail("biomes", AbstractModifier.names(biomes.get(), "biome")));
         if (weather.isPresent())
@@ -93,7 +93,7 @@ public record MachineCondition
 
         //biome
         if (biomes.isPresent())
-            if (!EntryOrTag.matchesAny(biomes.get(), level.getBiome(pos), level.registryAccess().registryOrThrow(Registries.BIOME))) return false;
+            if (!EntryOrTag.matchesAny(biomes.get(), level.getBiome(pos), level.registryAccess().lookupOrThrow(Registries.BIOME))) return false;
 
         //weather
         if (weather.isPresent())
@@ -110,9 +110,9 @@ public record MachineCondition
         //time of day
         if (time.isPresent())
         {
-            boolean matches = level.isDay();
+            boolean matches = level.isBrightOutside();
             if (time.get().equals(Time.NIGHT))
-                matches = level.isNight();
+                matches = level.isDarkOutside();
 
             if (!matches) return false;
         }
@@ -132,7 +132,7 @@ public record MachineCondition
         {
             boolean found = false;
             for (BlockPos bp : BlockPos.betweenClosed(pos.offset(-nearbyRadius, -nearbyRadius, -nearbyRadius), pos.offset(nearbyRadius, nearbyRadius, nearbyRadius)))
-                if (!bp.equals(pos) && EntryOrTag.matchesAny(nearbyBlocks.get(), level.getBlockState(bp).getBlockHolder(), BuiltInRegistries.BLOCK))
+                if (!bp.equals(pos) && EntryOrTag.matchesAny(nearbyBlocks.get(), level.getBlockState(bp).typeHolder(), BuiltInRegistries.BLOCK))
                     found = true;
 
             if (!found) return false;
@@ -140,11 +140,11 @@ public record MachineCondition
 
         //items inside the machine
         if (inputs.isPresent())
-            if (machine.items.stream().map(MaybeStack::toStack).noneMatch(o -> EntryOrTag.matchesAny(inputs.get(), o.getItemHolder(), BuiltInRegistries.ITEM))) return false;
+            if (machine.items.stream().map(MaybeStack::toStack).noneMatch(o -> EntryOrTag.matchesAny(inputs.get(), o.typeHolder(), BuiltInRegistries.ITEM))) return false;
 
         //items the machine is making
         if (outputs.isPresent())
-            if (machine.recipeResult.stream().flatMap(o -> o.toStacks().stream()).map(ItemStack::getItemHolder).noneMatch(o -> EntryOrTag.matchesAny(outputs.get(), o, BuiltInRegistries.ITEM))) return false;
+            if (machine.recipeResult.stream().flatMap(o -> o.toStacks().stream()).map(ItemStack::typeHolder).noneMatch(o -> EntryOrTag.matchesAny(outputs.get(), o, BuiltInRegistries.ITEM))) return false;
 
         //random chance
         return level.getRandom().nextFloat() < chance;

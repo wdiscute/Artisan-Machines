@@ -20,6 +20,7 @@ import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
@@ -28,6 +29,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
 
@@ -159,7 +163,7 @@ public abstract class AbstractMachineBlockEntity extends BlockEntity
             int[] toConsume = AbstractMachineBlock.matchIngredients(recipe.ingredients, inventory);
             if (toConsume == null) continue;
 
-            if (level.isClientSide) return true;
+            if (level.isClientSide()) return true;
 
             if (!startRecipe(recipe)) continue;
 
@@ -301,32 +305,74 @@ public abstract class AbstractMachineBlockEntity extends BlockEntity
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
+    public void preRemoveSideEffects(BlockPos pos, BlockState state)
     {
-        super.saveAdditional(tag, registries);
-        ValueHelper.store("last_tick_hour", Codec.LONG, lastTickHour, tag);
-        ValueHelper.store("hours_remaining", Codec.INT, hoursRemaining, tag);
-        ValueHelper.store("total_hours", Codec.INT, totalHours, tag);
+        super.preRemoveSideEffects(pos, state);
 
-        ValueHelper.store("upgrades", MaybeStack.CODEC.listOf(), upgrades, tag);
-        ValueHelper.store("items", MaybeStack.CODEC.listOf(), items, tag);
-        ValueHelper.store("result", ChancedStack.CODEC.listOf(), recipeResult, tag);
-        ValueHelper.store("recipe_modifiers", AbstractModifier.CODEC.listOf(), recipeModifiers, tag, registries);
+        //drop result if harvestable
+        if (state.getValue(AbstractMachineBlock.STATE).equals(AbstractMachineBlock.State.HARVESTABLE))
+        {
+            List<ItemStack> results = getHarvestResults(List.of());
+            getModifiers().forEach(o -> o.onHarvest(this));
+            NeoForge.EVENT_BUS.post(new MachineEvent.Harvested(this, List.of(), results));
+
+            for (ItemStack stack : results)
+            {
+                Vec3 vec3 = Vec3.atLowerCornerWithOffset(pos, 0.5, 1.01, 0.5).offsetRandom(level.getRandom(), 0.7F);
+                ItemEntity itementity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), stack);
+                itementity.setDefaultPickUpDelay();
+                level.addFreshEntity(itementity);
+            }
+        }
+        //drop items stored if working/idle
+        else
+        {
+            for (ItemStack stack : getItems().stream().map(MaybeStack::toStack).toList())
+            {
+                Vec3 vec3 = Vec3.atLowerCornerWithOffset(pos, 0.5, 1.01, 0.5).offsetRandom(level.getRandom(), 0.7F);
+                ItemEntity itementity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), stack);
+                itementity.setDefaultPickUpDelay();
+                level.addFreshEntity(itementity);
+            }
+        }
+
+        //drop upgrades regardless
+        for (ItemStack stack : upgrades.stream().map(MaybeStack::toStack).toList())
+        {
+            Vec3 vec3 = Vec3.atLowerCornerWithOffset(pos, 0.5, 1.01, 0.5).offsetRandom(level.getRandom(), 0.7F);
+            ItemEntity itementity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), stack);
+            itementity.setDefaultPickUpDelay();
+            level.addFreshEntity(itementity);
+        }
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
+    protected void saveAdditional(ValueOutput output)
     {
-        super.loadAdditional(tag, registries);
-        lastTickHour =  ValueHelper.read("last_tick_hour", Codec.LONG, tag).orElse(-1L);
-        hoursRemaining = ValueHelper.read("hours_remaining", Codec.INT, tag).orElse(-1);
-        totalHours = ValueHelper.read("total_hours", Codec.INT, tag).orElse(-1);
+        super.saveAdditional(output);
+        ValueHelper.store("last_tick_hour", Codec.LONG, lastTickHour, output);
+        ValueHelper.store("hours_remaining", Codec.INT, hoursRemaining, output);
+        ValueHelper.store("total_hours", Codec.INT, totalHours, output);
 
-        upgrades = new ArrayList<>(ValueHelper.read("upgrades", MaybeStack.CODEC.listOf(), tag).orElse(List.of()));
+        ValueHelper.store("upgrades", MaybeStack.CODEC.listOf(), upgrades, output);
+        ValueHelper.store("items", MaybeStack.CODEC.listOf(), items, output);
+        ValueHelper.store("result", ChancedStack.CODEC.listOf(), recipeResult, output);
+        ValueHelper.store("recipe_modifiers", AbstractModifier.CODEC.listOf(), recipeModifiers, output);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input)
+    {
+        super.loadAdditional(input);
+        lastTickHour =  ValueHelper.read("last_tick_hour", Codec.LONG, input).orElse(-1L);
+        hoursRemaining = ValueHelper.read("hours_remaining", Codec.INT, input).orElse(-1);
+        totalHours = ValueHelper.read("total_hours", Codec.INT, input).orElse(-1);
+
+        upgrades = new ArrayList<>(ValueHelper.read("upgrades", MaybeStack.CODEC.listOf(), input).orElse(List.of()));
         invalidateModifierCache();
-        items = new ArrayList<>(ValueHelper.read("items", MaybeStack.CODEC.listOf(), tag).orElse(List.of()));
-        recipeResult = new ArrayList<>(ValueHelper.read("result", ChancedStack.CODEC.listOf(), tag).orElse(List.of()));
-        recipeModifiers = ValueHelper.read("recipe_modifiers", AbstractModifier.CODEC.listOf(), tag, registries).orElse(List.of());
+        items = new ArrayList<>(ValueHelper.read("items", MaybeStack.CODEC.listOf(), input).orElse(List.of()));
+        recipeResult = new ArrayList<>(ValueHelper.read("result", ChancedStack.CODEC.listOf(), input).orElse(List.of()));
+        recipeModifiers = ValueHelper.read("recipe_modifiers", AbstractModifier.CODEC.listOf(), input).orElse(List.of());
     }
 
     @Override
@@ -351,7 +397,7 @@ public abstract class AbstractMachineBlockEntity extends BlockEntity
     public static <T extends BlockEntity> BlockEntityTicker<T> getTicker(Level l)
     {
         //don't tick on client
-        if (l.isClientSide) return null;
+        if (l.isClientSide()) return null;
 
         return (level, pos, state, blockEntity) ->
         {
@@ -362,11 +408,11 @@ public abstract class AbstractMachineBlockEntity extends BlockEntity
             {
                 //tick with offset
                 int tickOffset = adbe.getTickOffset(level);
-                if ((level.getDayTime() + tickOffset) % ArtisanConfig.TICK_DELAY.get() == 0)
+                if ((level.getOverworldClockTime() + tickOffset) % ArtisanConfig.TICK_DELAY.get() == 0)
                     adbe.tick();
 
                 //daily tick
-                long hour = (level.getDayTime() + tickOffset) / 1000;
+                long hour = (level.getOverworldClockTime() + tickOffset) / 1000;
 
                 if (adbe.lastTickHour > hour)
                     adbe.lastTickHour = hour;

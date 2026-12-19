@@ -7,10 +7,10 @@ import com.wdiscute.artisan.machines.AbstractMachineBlockEntity;
 import com.wdiscute.artisan.registry.ArtisanModifiers;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
@@ -34,7 +34,7 @@ public class LootTableModifier extends AbstractModifier
 
     public LootTableModifier()
     {
-        this(BuiltInLootTables.EMPTY, 1);
+        this(ResourceKey.create(Registries.LOOT_TABLE, Identifier.withDefaultNamespace("empty")), 1);
     }
 
     public LootTableModifier(ResourceKey<LootTable> lootTable, float chance)
@@ -62,7 +62,7 @@ public class LootTableModifier extends AbstractModifier
     public List<Component> getDetails()
     {
         List<Component> list = new ArrayList<>();
-        list.add(detail("loot_table", lootTable.location().toString()));
+        list.add(detail("loot_table", lootTable.identifier().toString()));
         if (chance < 1)
             list.add(detail("chance", percent(chance)));
         return list;

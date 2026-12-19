@@ -80,18 +80,18 @@ public class QualityModifier extends AbstractModifier
 
         //inputs that count towards the quality
         List<ItemStack> validInputs = new ArrayList<>(machine.items.stream().map(MaybeStack::toStack).toList());
-        validInputs.removeIf(o -> EntryOrTag.matchesAny(excludedInputs, o.getItemHolder(), BuiltInRegistries.ITEM));
+        validInputs.removeIf(o -> EntryOrTag.matchesAny(excludedInputs, o.typeHolder(), BuiltInRegistries.ITEM));
         if (inputs.isPresent())
-            validInputs.removeIf(o -> !EntryOrTag.matchesAny(inputs.get(), o.getItemHolder(), BuiltInRegistries.ITEM));
+            validInputs.removeIf(o -> !EntryOrTag.matchesAny(inputs.get(), o.typeHolder(), BuiltInRegistries.ITEM));
 
         int sourceLevel = getSourceLevel(validInputs);
         boolean modify = machine.getLevel().getRandom().nextFloat() < modifierChance;
 
         for (ItemStack result : results)
         {
-            if (EntryOrTag.matchesAny(excludedOutputs, result.getItemHolder(), BuiltInRegistries.ITEM)) continue;
+            if (EntryOrTag.matchesAny(excludedOutputs, result.typeHolder(), BuiltInRegistries.ITEM)) continue;
             if (outputs.isPresent())
-                if (!EntryOrTag.matchesAny(outputs.get(), result.getItemHolder(), BuiltInRegistries.ITEM)) continue;
+                if (!EntryOrTag.matchesAny(outputs.get(), result.typeHolder(), BuiltInRegistries.ITEM)) continue;
 
             int current = QualityFoodCompat.getLevel(result);
             int newLevel = sourceLevel;

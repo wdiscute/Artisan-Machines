@@ -2,17 +2,17 @@ package com.wdiscute.artisan.machines.hopper;
 
 import com.wdiscute.artisan.Artisan;
 import com.wdiscute.utils.ScreenUtils;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Inventory;
 
 public class HopperScreen extends AbstractContainerScreen<HopperMenu>
 {
-    private static final ScreenUtils.Image BACKGROUND = new ScreenUtils.Image(ResourceLocation.withDefaultNamespace("textures/gui/container/dispenser.png"), 256, 256);
-    private static final ScreenUtils.Image FURNACE = new ScreenUtils.Image(ResourceLocation.withDefaultNamespace("textures/gui/container/furnace.png"), 256, 256);
+    private static final ScreenUtils.Image BACKGROUND = new ScreenUtils.Image(Identifier.withDefaultNamespace("textures/gui/container/dispenser.png"), 256, 256);
+    private static final ScreenUtils.Image FURNACE = new ScreenUtils.Image(Identifier.withDefaultNamespace("textures/gui/container/furnace.png"), 256, 256);
     private static final ScreenUtils.Image FIRE = new ScreenUtils.Image(Artisan.rl("textures/gui/hopper/lit_progress.png"), 14, 14);
 
     public HopperScreen(HopperMenu menu, Inventory playerInventory, Component title)
@@ -21,15 +21,10 @@ public class HopperScreen extends AbstractContainerScreen<HopperMenu>
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick)
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick)
     {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
-        renderTooltip(guiGraphics, mouseX, mouseY);
-    }
+        super.extractBackground(g, mouseX, mouseY, partialTick);
 
-    @Override
-    protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY)
-    {
         int x = (width - imageWidth) / 2;
         int y = (height - imageHeight) / 2;
 

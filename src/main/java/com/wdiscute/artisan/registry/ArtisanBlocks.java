@@ -5,7 +5,6 @@ import com.wdiscute.artisan.machines.*;
 import com.wdiscute.artisan.machines.hopper.HopperBlock;
 import com.wdiscute.artisan.machines.hopper.MiniHopperBlock;
 import net.minecraft.world.item.BlockItem;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
@@ -44,7 +43,7 @@ public interface ArtisanBlocks
     private static <T extends Block> DeferredBlock<T> register(String name, Function<BlockBehaviour.Properties, ? extends T> block)
     {
         DeferredBlock<T> toReturn = BLOCKS.registerBlock(name, block);
-        ArtisanItems.ITEMS.register(name, () -> new BlockItem(toReturn.get(), new Item.Properties()));
+        ArtisanItems.ITEMS.registerItem(name, o -> new BlockItem(toReturn.get(), o));
         return toReturn;
     }
 

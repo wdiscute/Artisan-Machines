@@ -23,11 +23,13 @@ import mezz.jei.api.registration.IRecipeRegistration;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -129,7 +131,7 @@ public class ArtisanJeiPlugin implements IModPlugin
     }
 
     @Override
-    public ResourceLocation getPluginUid()
+    public Identifier getPluginUid()
     {
         return Artisan.rl("jei_plugin");
     }
@@ -150,7 +152,7 @@ public class ArtisanJeiPlugin implements IModPlugin
         return Component.translatable(hours == 1 ? "jemi.processing_time.hour" : "jemi.processing_time.hours", hours);
     }
 
-    public static void drawProcessingTime(GuiGraphics g, int processing, int x, int y)
+    public static void drawProcessingTime(GuiGraphicsExtractor g, int processing, int x, int y)
     {
         Font font = Minecraft.getInstance().font;
 
@@ -176,15 +178,12 @@ public class ArtisanJeiPlugin implements IModPlugin
             }
 
             @Override
-            public void draw(GuiGraphics g, int x, int y)
+            public void draw(GuiGraphicsExtractor g, int x, int y)
             {
                 if (upgrades.isEmpty())
                     return;
 
-                g.pose().pushPose();
-                g.pose().translate(0, 0, 300);
                 ScreenUtils.text(g, Minecraft.getInstance().font, Component.literal("+"), x + 12, y - 1, 0xff55ff55, true);
-                g.pose().popPose();
             }
         };
     }
@@ -199,13 +198,13 @@ public class ArtisanJeiPlugin implements IModPlugin
         for (Ingredient ingredient : upgrades)
         {
             MutableComponent comp = Component.literal("- ");
-            ItemStack[] items = ingredient.getItems();
+            List<Holder<Item>> items = ingredient.items().toList();
 
-            for (int i = 0; i < items.length; i++)
+            for (int i = 0; i < items.size(); i++)
             {
                 if (i > 0)
                     comp.append(Component.translatable("jemi.required_upgrades.or"));
-                comp.append(items[i].getHoverName());
+                comp.append(Component.translatable(items.get(i).value().getDescriptionId()));
             }
 
             tooltip.add(comp.withStyle(ChatFormatting.GRAY));
@@ -322,9 +321,9 @@ public class ArtisanJeiPlugin implements IModPlugin
         counts.forEach((ingredient, count) ->
         {
             List<ItemStack> variants = new ArrayList<>();
-            for (ItemStack stack : ingredient.getItems())
+            for (Holder<Item> item : ingredient.items().toList())
             {
-                variants.add(stack.copyWithCount(count));
+                variants.add(new ItemStack(item, count));
             }
             result.add(variants);
         });

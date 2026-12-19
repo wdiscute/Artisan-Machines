@@ -40,7 +40,7 @@ public class MushroomLogBlock extends AbstractMachineBlock
     {
         super.setPlacedBy(level, pos, state, placer, stack);
 
-        if (!level.isClientSide && level.getBlockEntity(pos) instanceof MushroomLogBlockEntity mlbe)
+        if (!level.isClientSide() && level.getBlockEntity(pos) instanceof MushroomLogBlockEntity mlbe)
             mlbe.startCycle();
     }
 
@@ -64,7 +64,7 @@ public class MushroomLogBlock extends AbstractMachineBlock
             comp = Component.translatable(hours == 1 ? "jemi.processing_time.hour" : "jemi.processing_time.hours", hours);
         }
 
-        player.displayClientMessage(Component.translatable("block.artisan_machines.mushroom_log.time_left", comp), true);
+        player.sendOverlayMessage(Component.translatable("block.artisan_machines.mushroom_log.time_left", comp));
     }
 
     @Override

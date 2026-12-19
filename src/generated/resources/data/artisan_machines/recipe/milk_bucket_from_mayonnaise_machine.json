@@ -4,16 +4,14 @@
     {
       "stacks": {
         "data_components_patch": {
-          "minecraft:item_name": "\"Mayo (for real)\""
+          "minecraft:item_name": "Mayo (for real)"
         },
         "identifier": "minecraft:milk_bucket"
       }
     }
   ],
   "ingredients": [
-    {
-      "item": "minecraft:egg"
-    }
+    "minecraft:egg"
   ],
   "modifiers": [
     {

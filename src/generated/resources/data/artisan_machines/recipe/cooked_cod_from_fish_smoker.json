@@ -8,9 +8,7 @@
     }
   ],
   "ingredients": [
-    {
-      "item": "minecraft:cod"
-    }
+    "minecraft:cod"
   ],
   "modifiers": [
     {

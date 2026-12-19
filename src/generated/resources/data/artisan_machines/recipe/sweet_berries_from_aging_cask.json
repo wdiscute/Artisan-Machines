@@ -4,21 +4,22 @@
     {
       "stacks": {
         "data_components_patch": {
+          "minecraft:consumable": {
+            "on_consume_effects": [
+              {
+                "type": "minecraft:apply_effects",
+                "effects": [
+                  {
+                    "duration": 1000,
+                    "id": "minecraft:regeneration",
+                    "show_icon": true
+                  }
+                ]
+              }
+            ]
+          },
           "minecraft:enchantment_glint_override": true,
           "minecraft:food": {
-            "effects": [
-              {
-                "effect": {
-                  "duration": 1000,
-                  "id": "minecraft:regeneration",
-                  "neoforge:cures": [
-                    "protected_by_totem",
-                    "milk"
-                  ],
-                  "show_icon": true
-                }
-              }
-            ],
             "nutrition": 4,
             "saturation": 2.4
           },
@@ -29,12 +30,8 @@
     }
   ],
   "ingredients": [
-    {
-      "item": "minecraft:sweet_berries"
-    },
-    {
-      "item": "minecraft:sugar"
-    }
+    "minecraft:sweet_berries",
+    "minecraft:sugar"
   ],
   "modifiers": [
     {

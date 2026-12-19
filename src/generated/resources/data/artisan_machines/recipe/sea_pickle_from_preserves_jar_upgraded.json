@@ -8,18 +8,12 @@
     }
   ],
   "ingredients": [
-    {
-      "item": "minecraft:cactus"
-    },
-    {
-      "item": "minecraft:cactus"
-    }
+    "minecraft:cactus",
+    "minecraft:cactus"
   ],
   "processing_hours": 2,
   "rank": 0,
   "required_upgrades": [
-    {
-      "item": "artisan_machines:stone_hand"
-    }
+    "artisan_machines:stone_hand"
   ]
 }

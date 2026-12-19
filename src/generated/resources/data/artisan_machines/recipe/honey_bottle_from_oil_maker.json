@@ -4,16 +4,14 @@
     {
       "stacks": {
         "data_components_patch": {
-          "minecraft:item_name": "\"Sunflower Oil\""
+          "minecraft:item_name": "Sunflower Oil"
         },
         "identifier": "minecraft:honey_bottle"
       }
     }
   ],
   "ingredients": [
-    {
-      "item": "minecraft:sunflower"
-    }
+    "minecraft:sunflower"
   ],
   "modifiers": [
     {

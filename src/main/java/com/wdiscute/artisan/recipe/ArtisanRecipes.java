@@ -1,17 +1,26 @@
 package com.wdiscute.artisan.recipe;
 
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.RecipeMap;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-public interface ArtisanRecipes
+public class ArtisanRecipes
 {
+    //recipes synced from the server
+    public static RecipeMap clientRecipes = RecipeMap.EMPTY;
+
     //all recipes of a type, highest rank first
-    static <T extends AbstractArtisanRecipe> List<T> getAll(Level level, RecipeType<T> type)
+    public static <T extends AbstractArtisanRecipe> List<T> getAll(Level level, RecipeType<T> type)
     {
-        return level.getRecipeManager().getAllRecipesFor(type).stream()
+        RecipeMap recipes = clientRecipes;
+        if (level instanceof ServerLevel sl)
+            recipes = sl.recipeAccess().recipeMap();
+
+        return recipes.byType(type).stream()
                 .sorted((a, b) ->
                 {
                     int c = Integer.compare(b.value().rank, a.value().rank);

@@ -9,6 +9,7 @@ import com.wdiscute.utils.MaybeStack;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.recipes.*;
@@ -20,9 +21,10 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.Rarity;
+import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
@@ -35,23 +37,41 @@ import java.util.concurrent.CompletableFuture;
 
 public class DGArtisanRecipeProvider extends RecipeProvider
 {
-    public DGArtisanRecipeProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> registries)
+    public DGArtisanRecipeProvider(HolderLookup.Provider registries, RecipeOutput output)
     {
-        super(output, registries);
+        super(registries, output);
+    }
+
+    public static class Runner extends RecipeProvider.Runner
+    {
+        public Runner(PackOutput packOutput, CompletableFuture<HolderLookup.Provider> provider)
+        {
+            super(packOutput, provider);
+        }
+
+        @Override
+        protected RecipeProvider createRecipeProvider(HolderLookup.Provider provider, RecipeOutput recipeOutput)
+        {
+            return new DGArtisanRecipeProvider(provider, recipeOutput);
+        }
+
+        @Override
+        public String getName()
+        {
+            return "Artisan Machines Recipes";
+        }
     }
 
     @Override
-    protected void buildRecipes(RecipeOutput output, HolderLookup.Provider provider)
+    protected void buildRecipes()
     {
-        HolderLookup.RegistryLookup<Item> items = provider.lookupOrThrow(Registries.ITEM);
-        HolderLookup.RegistryLookup<Block> blocks = provider.lookupOrThrow(Registries.BLOCK);
-        HolderLookup.RegistryLookup<Biome> biomes = provider.lookupOrThrow(Registries.BIOME);
+        HolderLookup.RegistryLookup<Item> items = registries.lookupOrThrow(Registries.ITEM);
+        HolderLookup.RegistryLookup<Block> blocks = registries.lookupOrThrow(Registries.BLOCK);
+        HolderLookup.RegistryLookup<Biome> biomes = registries.lookupOrThrow(Registries.BIOME);
 
         //loom
-        ItemStack loom = Items.WHITE_WOOL.getDefaultInstance();
-        loom.setCount(4);
         ArtisanRecipeBuilder loomRecipe = new ArtisanRecipeBuilder(
-                loom,
+                new MaybeStack(Items.WHITE_WOOL, 4),
                 LoomRecipe::new,
                 8,
                 Ingredient.of(Items.STRING),
@@ -70,7 +90,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
 
         //cheese press
         ArtisanRecipeBuilder cheesePress = new ArtisanRecipeBuilder(
-                Items.YELLOW_WOOL.getDefaultInstance(),
+                new MaybeStack(Items.YELLOW_WOOL),
                 CheesePressRecipe::new,
                 8,
                 Ingredient.of(Items.MILK_BUCKET)
@@ -86,7 +106,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
 
         //wine keg
         ArtisanRecipeBuilder wineKeg = new ArtisanRecipeBuilder(
-                Items.POTION.getDefaultInstance(),
+                new MaybeStack(Items.POTION),
                 WineKegRecipe::new,
                 8,
                 Ingredient.of(Items.SWEET_BERRIES)
@@ -106,15 +126,18 @@ public class DGArtisanRecipeProvider extends RecipeProvider
         wineKeg.save(output);
 
         //aging cask
-        ItemStack agingCask = new ItemStack(Items.SWEET_BERRIES);
         FoodProperties food = new FoodProperties.Builder()
                 .nutrition(4)
                 .saturationModifier(0.3f)
-                .effect(new MobEffectInstance(MobEffects.REGENERATION, 1000, 0), 1.0f)
                 .build();
-        agingCask.set(DataComponents.FOOD, food);
-        agingCask.set(DataComponents.RARITY, Rarity.UNCOMMON);
-        agingCask.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        MaybeStack agingCask = new MaybeStack(BuiltInRegistries.ITEM.getKey(Items.SWEET_BERRIES), 1, DataComponentPatch.builder()
+                .set(DataComponents.FOOD, food)
+                .set(DataComponents.CONSUMABLE, Consumables.defaultFood()
+                        .onConsume(new ApplyStatusEffectsConsumeEffect(new MobEffectInstance(MobEffects.REGENERATION, 1000, 0), 1.0f))
+                        .build())
+                .set(DataComponents.RARITY, Rarity.UNCOMMON)
+                .set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true)
+                .build());
 
         ArtisanRecipeBuilder agingCaskRecipe = new ArtisanRecipeBuilder(
                 agingCask,
@@ -137,7 +160,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
 
         //ancient cask
         ArtisanRecipeBuilder ancientCask = new ArtisanRecipeBuilder(
-                Items.DRAGON_BREATH.getDefaultInstance(),
+                new MaybeStack(Items.DRAGON_BREATH),
                 AncientCaskRecipe::new,
                 48,
                 Ingredient.of(Items.SWEET_BERRIES)
@@ -172,10 +195,8 @@ public class DGArtisanRecipeProvider extends RecipeProvider
         ancientCaskUpgraded.save(output, "upgraded");
 
         //crystalarium
-        ItemStack crystalarium = Items.DIAMOND.getDefaultInstance();
-        crystalarium.setCount(2);
         ArtisanRecipeBuilder crystalariumDiamond = new ArtisanRecipeBuilder(
-                crystalarium,
+                new MaybeStack(Items.DIAMOND, 2),
                 CrystalariumRecipe::new,
                 8,
                 Ingredient.of(Items.DIAMOND)
@@ -187,10 +208,8 @@ public class DGArtisanRecipeProvider extends RecipeProvider
         );
         crystalariumDiamond.save(output);
 
-        ItemStack crystalarium2 = Items.EMERALD.getDefaultInstance();
-        crystalarium2.setCount(2);
         ArtisanRecipeBuilder crystalariumEmerald = new ArtisanRecipeBuilder(
-                crystalarium2,
+                new MaybeStack(Items.EMERALD, 2),
                 CrystalariumRecipe::new,
                 8,
                 Ingredient.of(Items.EMERALD)
@@ -206,7 +225,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
 
         //deluxe worm farm
         ArtisanRecipeBuilder wormFarm = new ArtisanRecipeBuilder(
-                Items.SLIME_BALL.getDefaultInstance(),
+                new MaybeStack(Items.SLIME_BALL),
                 DeluxeWormFarmRecipe::new,
                 4,
                 Ingredient.of(Items.DIRT)
@@ -225,7 +244,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
 
         //fish smoker
         ArtisanRecipeBuilder smokedCod = new ArtisanRecipeBuilder(
-                Items.COOKED_COD.getDefaultInstance(),
+                new MaybeStack(Items.COOKED_COD),
                 FishSmokerRecipe::new,
                 1,
                 Ingredient.of(Items.COD)
@@ -236,7 +255,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
         smokedCod.save(output);
 
         ArtisanRecipeBuilder smokedSalmon = new ArtisanRecipeBuilder(
-                Items.COOKED_SALMON.getDefaultInstance(),
+                new MaybeStack(Items.COOKED_SALMON),
                 FishSmokerRecipe::new,
                 1,
                 Ingredient.of(Items.SALMON)
@@ -254,18 +273,18 @@ public class DGArtisanRecipeProvider extends RecipeProvider
 
         //dehydrator
         ArtisanRecipeBuilder dehydrator = new ArtisanRecipeBuilder(
-                Items.HAY_BLOCK.getDefaultInstance(),
+                new MaybeStack(Items.HAY_BLOCK),
                 DehydratorRecipe::new,
                 8,
-                Ingredient.of(ItemTags.VILLAGER_PLANTABLE_SEEDS),
-                Ingredient.of(ItemTags.VILLAGER_PLANTABLE_SEEDS),
-                Ingredient.of(ItemTags.VILLAGER_PLANTABLE_SEEDS),
-                Ingredient.of(ItemTags.VILLAGER_PLANTABLE_SEEDS),
-                Ingredient.of(ItemTags.VILLAGER_PLANTABLE_SEEDS),
-                Ingredient.of(ItemTags.VILLAGER_PLANTABLE_SEEDS),
-                Ingredient.of(ItemTags.VILLAGER_PLANTABLE_SEEDS),
-                Ingredient.of(ItemTags.VILLAGER_PLANTABLE_SEEDS),
-                Ingredient.of(ItemTags.VILLAGER_PLANTABLE_SEEDS)
+                tag(ItemTags.VILLAGER_PLANTABLE_SEEDS),
+                tag(ItemTags.VILLAGER_PLANTABLE_SEEDS),
+                tag(ItemTags.VILLAGER_PLANTABLE_SEEDS),
+                tag(ItemTags.VILLAGER_PLANTABLE_SEEDS),
+                tag(ItemTags.VILLAGER_PLANTABLE_SEEDS),
+                tag(ItemTags.VILLAGER_PLANTABLE_SEEDS),
+                tag(ItemTags.VILLAGER_PLANTABLE_SEEDS),
+                tag(ItemTags.VILLAGER_PLANTABLE_SEEDS),
+                tag(ItemTags.VILLAGER_PLANTABLE_SEEDS)
         )
                 .group("dehydrator")
                 .unlockedBy("has_seeds", has(ItemTags.VILLAGER_PLANTABLE_SEEDS));
@@ -288,15 +307,15 @@ public class DGArtisanRecipeProvider extends RecipeProvider
                 DehydratorRecipe::new,
                 8,
                 List.of(Ingredient.of(ArtisanItems.CORDYCEP)),
-                Ingredient.of(ItemTags.VILLAGER_PLANTABLE_SEEDS),
-                Ingredient.of(ItemTags.VILLAGER_PLANTABLE_SEEDS),
-                Ingredient.of(ItemTags.VILLAGER_PLANTABLE_SEEDS),
-                Ingredient.of(ItemTags.VILLAGER_PLANTABLE_SEEDS),
-                Ingredient.of(ItemTags.VILLAGER_PLANTABLE_SEEDS),
-                Ingredient.of(ItemTags.VILLAGER_PLANTABLE_SEEDS),
-                Ingredient.of(ItemTags.VILLAGER_PLANTABLE_SEEDS),
-                Ingredient.of(ItemTags.VILLAGER_PLANTABLE_SEEDS),
-                Ingredient.of(ItemTags.VILLAGER_PLANTABLE_SEEDS)
+                tag(ItemTags.VILLAGER_PLANTABLE_SEEDS),
+                tag(ItemTags.VILLAGER_PLANTABLE_SEEDS),
+                tag(ItemTags.VILLAGER_PLANTABLE_SEEDS),
+                tag(ItemTags.VILLAGER_PLANTABLE_SEEDS),
+                tag(ItemTags.VILLAGER_PLANTABLE_SEEDS),
+                tag(ItemTags.VILLAGER_PLANTABLE_SEEDS),
+                tag(ItemTags.VILLAGER_PLANTABLE_SEEDS),
+                tag(ItemTags.VILLAGER_PLANTABLE_SEEDS),
+                tag(ItemTags.VILLAGER_PLANTABLE_SEEDS)
         )
                 .group("dehydrator")
                 .unlockedBy("has_seeds", has(ItemTags.VILLAGER_PLANTABLE_SEEDS));
@@ -306,8 +325,9 @@ public class DGArtisanRecipeProvider extends RecipeProvider
         dehydratorUpgraded.save(output, "upgraded");
 
         //mayonnaise machine
-        ItemStack mayo = Items.MILK_BUCKET.getDefaultInstance();
-        mayo.set(DataComponents.ITEM_NAME, Component.literal("Mayo (for real)"));
+        MaybeStack mayo = new MaybeStack(BuiltInRegistries.ITEM.getKey(Items.MILK_BUCKET), 1, DataComponentPatch.builder()
+                .set(DataComponents.ITEM_NAME, Component.literal("Mayo (for real)"))
+                .build());
         ArtisanRecipeBuilder mayoRecipe = new ArtisanRecipeBuilder(
                 mayo,
                 MayonnaiseMachineRecipe::new,
@@ -323,7 +343,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
 
         //preserves jar
         ArtisanRecipeBuilder preservesJar = new ArtisanRecipeBuilder(
-                Items.SEA_PICKLE.getDefaultInstance(),
+                new MaybeStack(Items.SEA_PICKLE),
                 PreservesJarRecipe::new,
                 2,
                 List.of(),
@@ -335,13 +355,13 @@ public class DGArtisanRecipeProvider extends RecipeProvider
                 .group("preserves_jar")
                 .unlockedBy("has_cactus", has(Items.CACTUS));
         preservesJar.setModifiers(
-                new TransmuteOutputModifier(new TransmuteOutputModifier.TransmuteOutput(Ingredient.of(Items.SEA_PICKLE), new ItemStack(Items.SLIME_BALL), 0.1f))
+                new TransmuteOutputModifier(new TransmuteOutputModifier.TransmuteOutput(Ingredient.of(Items.SEA_PICKLE), new MaybeStack(Items.SLIME_BALL), 0.1f))
         );
         preservesJar.save(output);
 
         //preserves jar - Upgraded
         new ArtisanRecipeBuilder(
-                Items.SEA_PICKLE.getDefaultInstance(),
+                new MaybeStack(Items.SEA_PICKLE),
                 PreservesJarRecipe::new,
                 2,
                 List.of(Ingredient.of(ArtisanItems.STONE_HAND)),
@@ -353,10 +373,8 @@ public class DGArtisanRecipeProvider extends RecipeProvider
                 .save(output, "upgraded");
 
         //seed maker
-        ItemStack wheatSeeds = Items.WHEAT_SEEDS.getDefaultInstance();
-        wheatSeeds.setCount(10);
         ArtisanRecipeBuilder seedMaker = new ArtisanRecipeBuilder(
-                wheatSeeds,
+                new MaybeStack(Items.WHEAT_SEEDS, 10),
                 SeedMakerRecipe::new,
                 2,
                 Ingredient.of(Items.SHORT_GRASS),
@@ -381,11 +399,11 @@ public class DGArtisanRecipeProvider extends RecipeProvider
                 ),
                 RecyclingMachineRecipe::new,
                 2,
-                Ingredient.of(ItemTags.STONE_CRAFTING_MATERIALS),
-                Ingredient.of(ItemTags.STONE_CRAFTING_MATERIALS),
-                Ingredient.of(ItemTags.STONE_CRAFTING_MATERIALS),
-                Ingredient.of(ItemTags.STONE_CRAFTING_MATERIALS),
-                Ingredient.of(ItemTags.STONE_CRAFTING_MATERIALS)
+                tag(ItemTags.STONE_CRAFTING_MATERIALS),
+                tag(ItemTags.STONE_CRAFTING_MATERIALS),
+                tag(ItemTags.STONE_CRAFTING_MATERIALS),
+                tag(ItemTags.STONE_CRAFTING_MATERIALS),
+                tag(ItemTags.STONE_CRAFTING_MATERIALS)
         )
                 .group("recycling_machine")
                 .unlockedBy("has_stone", has(Items.STONE));
@@ -413,13 +431,14 @@ public class DGArtisanRecipeProvider extends RecipeProvider
         baitMaker.setModifiers(
                 //feathers when placed high up
                 new ConditionalModifier(new MachineCondition.Builder().minY(100).build(), false,
-                        List.of(new AddAllToOutputModifier(List.of(new ItemStack(Items.FEATHER, 2)), List.of(), 1)))
+                        List.of(new AddAllToOutputModifier(List.of(new MaybeStack(Items.FEATHER, 2)), List.of(), 1)))
         );
         baitMaker.save(output);
 
         //oil maker
-        ItemStack oil = Items.HONEY_BOTTLE.getDefaultInstance();
-        oil.set(DataComponents.ITEM_NAME, Component.literal("Sunflower Oil"));
+        MaybeStack oil = new MaybeStack(BuiltInRegistries.ITEM.getKey(Items.HONEY_BOTTLE), 1, DataComponentPatch.builder()
+                .set(DataComponents.ITEM_NAME, Component.literal("Sunflower Oil"))
+                .build());
         ArtisanRecipeBuilder oilMaker = new ArtisanRecipeBuilder(
                 oil,
                 OilMakerRecipe::new,
@@ -435,8 +454,9 @@ public class DGArtisanRecipeProvider extends RecipeProvider
         oilMaker.save(output);
 
         //espresso machine
-        ItemStack espresso = Items.HONEY_BOTTLE.getDefaultInstance();
-        espresso.set(DataComponents.ITEM_NAME, Component.literal("Espresso"));
+        MaybeStack espresso = new MaybeStack(BuiltInRegistries.ITEM.getKey(Items.HONEY_BOTTLE), 1, DataComponentPatch.builder()
+                .set(DataComponents.ITEM_NAME, Component.literal("Espresso"))
+                .build());
         ArtisanRecipeBuilder espressoMachine = new ArtisanRecipeBuilder(
                 espresso,
                 EspressoMachineRecipe::new,

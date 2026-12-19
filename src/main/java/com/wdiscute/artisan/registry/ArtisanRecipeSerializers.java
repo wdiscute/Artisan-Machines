@@ -36,7 +36,7 @@ public interface ArtisanRecipeSerializers
     static Supplier<RecipeSerializer<AbstractArtisanRecipe>> register(
             String name, AbstractArtisanRecipe.Factory<AbstractArtisanRecipe> factory)
     {
-        return REGISTRY.register(name, () -> new ArtisanSerializer<>(factory));
+        return REGISTRY.register(name, () -> ArtisanSerializer.create(factory));
     }
 
     static void register(IEventBus eventBus)

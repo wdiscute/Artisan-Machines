@@ -28,7 +28,7 @@ public class QualityFoodCompat
 
         //highest quality type at or below level
         Holder<QualityType> type = null;
-        for (Holder<QualityType> holder : registryAccess.registryOrThrow(QFComponents.QUALITY_TYPE_REGISTRY).holders().toList())
+        for (Holder<QualityType> holder : registryAccess.lookupOrThrow(QFComponents.QUALITY_TYPE_REGISTRY).listElements().toList())
         {
             int typeLevel = holder.value().level();
             if (typeLevel > level) continue;

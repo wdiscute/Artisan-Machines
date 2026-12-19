@@ -3,25 +3,18 @@
   "chanced_results": [
     {
       "stacks": {
-        "data_components_patch": {
-          "minecraft:potion_contents": {
-            "potion": "minecraft:water"
-          }
-        },
         "identifier": "minecraft:potion"
       }
     }
   ],
   "ingredients": [
-    {
-      "item": "minecraft:sweet_berries"
-    }
+    "minecraft:sweet_berries"
   ],
   "modifiers": [
     {
       "type": "artisan_machines:set_components",
       "components": {
-        "minecraft:item_name": "\"Berry Wine\""
+        "minecraft:item_name": "Berry Wine"
       }
     },
     {

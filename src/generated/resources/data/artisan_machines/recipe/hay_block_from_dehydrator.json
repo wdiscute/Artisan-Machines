@@ -8,33 +8,15 @@
     }
   ],
   "ingredients": [
-    {
-      "tag": "minecraft:villager_plantable_seeds"
-    },
-    {
-      "tag": "minecraft:villager_plantable_seeds"
-    },
-    {
-      "tag": "minecraft:villager_plantable_seeds"
-    },
-    {
-      "tag": "minecraft:villager_plantable_seeds"
-    },
-    {
-      "tag": "minecraft:villager_plantable_seeds"
-    },
-    {
-      "tag": "minecraft:villager_plantable_seeds"
-    },
-    {
-      "tag": "minecraft:villager_plantable_seeds"
-    },
-    {
-      "tag": "minecraft:villager_plantable_seeds"
-    },
-    {
-      "tag": "minecraft:villager_plantable_seeds"
-    }
+    "#minecraft:villager_plantable_seeds",
+    "#minecraft:villager_plantable_seeds",
+    "#minecraft:villager_plantable_seeds",
+    "#minecraft:villager_plantable_seeds",
+    "#minecraft:villager_plantable_seeds",
+    "#minecraft:villager_plantable_seeds",
+    "#minecraft:villager_plantable_seeds",
+    "#minecraft:villager_plantable_seeds",
+    "#minecraft:villager_plantable_seeds"
   ],
   "modifiers": [
     {

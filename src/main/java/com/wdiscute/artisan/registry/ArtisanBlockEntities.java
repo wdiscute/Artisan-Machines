@@ -44,7 +44,7 @@ public interface ArtisanBlockEntities
 
     static <T extends BlockEntity> DeferredHolder<BlockEntityType<?>, BlockEntityType<T>> register(String name, Supplier<? extends Block> block, BlockEntityType.BlockEntitySupplier<T> factory)
     {
-        return BLOCK_ENTITIES.register(name, () -> BlockEntityType.Builder.of(factory, block.get()).build(null));
+        return BLOCK_ENTITIES.register(name, () -> new BlockEntityType<>(factory, block.get()));
     }
 
     static void register(IEventBus eventBus) {

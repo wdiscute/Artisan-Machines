@@ -15,7 +15,7 @@ import com.wdiscute.utils.MaybeStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -91,7 +91,7 @@ public interface ArtisanMachinesAPI
 
     /**
      * Removes this exact modifier instance from a player.
-     * To remove by type, use {@link #removePlayerModifiers(Player, ResourceLocation)}.
+     * To remove by type, use {@link #removePlayerModifiers(Player, Identifier)}.
      *
      * @param player   the player
      * @param modifier the instance to remove
@@ -109,7 +109,7 @@ public interface ArtisanMachinesAPI
      * @param player the player
      * @param type   the modifier type id, e.g. {@code artisan_machines:multiply_output}
      */
-    static void removePlayerModifiers(Player player, ResourceLocation type)
+    static void removePlayerModifiers(Player player, Identifier type)
     {
         List<AbstractModifier> list = new ArrayList<>(getPlayerModifiers(player));
         list.removeIf(o -> o.getRegistryHolderOrThrow().getId().equals(type));
@@ -123,7 +123,7 @@ public interface ArtisanMachinesAPI
      * @param type   the modifier type id, e.g. {@code artisan_machines:multiply_output}
      * @return true if they have one
      */
-    static boolean hasPlayerModifier(Player player, ResourceLocation type)
+    static boolean hasPlayerModifier(Player player, Identifier type)
     {
         return getPlayerModifiers(player).stream().anyMatch(o -> o.getRegistryHolderOrThrow().getId().equals(type));
     }

@@ -7,12 +7,13 @@ import com.wdiscute.artisan.machines.AbstractTallMachineBlock;
 import com.wdiscute.artisan.machines.hopper.HopperScreen;
 import com.wdiscute.artisan.machines.MachineBlockRenderer;
 import com.wdiscute.artisan.modifiers.AbstractModifier;
+import com.wdiscute.artisan.recipe.ArtisanRecipes;
 import com.wdiscute.artisan.registry.ArtisanBlockEntities;
 import com.wdiscute.artisan.registry.ArtisanDataMaps;
 import com.wdiscute.artisan.registry.ArtisanMenuTypes;
 import com.wdiscute.artisan.upgrades.MachineUpgrade;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -32,9 +33,10 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
+import net.neoforged.neoforge.client.event.RecipesReceivedEvent;
 import net.neoforged.neoforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.event.RenderHighlightEvent;
 import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
 
 import java.util.ArrayList;
@@ -108,13 +110,18 @@ public class ArtisanClientEvents
     }
 
     @SubscribeEvent
-    public static void onHighlight(RenderHighlightEvent.Block event)
+    public static void onRecipesReceived(RecipesReceivedEvent event)
+    {
+        ArtisanRecipes.clientRecipes = event.getRecipeMap();
+    }
+
+    @SubscribeEvent
+    public static void onHighlight(ExtractBlockOutlineRenderStateEvent event)
     {
         Minecraft mc = Minecraft.getInstance();
-        Level level = mc.level;
-        if (level == null) return;
+        Level level = event.getLevel();
 
-        BlockPos bp = event.getTarget().getBlockPos();
+        BlockPos bp = event.getBlockPos();
         BlockPos pos = AbstractTallMachineBlock.isUpper(level.getBlockState(bp)) ? bp.below() : bp;
         if (!(level.getBlockEntity(pos) instanceof AbstractMachineBlockEntity be))
             return;
@@ -123,45 +130,52 @@ public class ArtisanClientEvents
         if (!be.isWorking() && !tall)
             return;
 
-        float partial = event.getDeltaTracker().getGameTimeDeltaPartialTick(false);
+        float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         float[] a = be.isWorking() ? MachineBlockRenderer.squish(pos, partial, !be.upgrades.isEmpty()) : new float[]{1, 1, 0};
         float sxz = a[0], sy = a[1], hop = a[2];
 
-        Vec3 cam = event.getCamera().getPosition();
-        PoseStack poseStack = event.getPoseStack();
-        VertexConsumer consumer = event.getMultiBufferSource().getBuffer(RenderType.lines());
-
-        CollisionContext ctx = CollisionContext.of(event.getCamera().getEntity());
-        VoxelShape shape = be.getBlockState().getShape(level, pos, ctx);
+        CollisionContext ctx = event.getCollisionContext();
+        VoxelShape blockShape = be.getBlockState().getShape(level, pos, ctx);
 
         BlockState above = level.getBlockState(pos.above());
         if (AbstractTallMachineBlock.isUpper(above))
-            shape = Shapes.or(shape, above.getShape(level, pos.above(), ctx).move(0, 1, 0));
+            blockShape = Shapes.or(blockShape, above.getShape(level, pos.above(), ctx).move(0, 1, 0));
 
-        double ox = pos.getX() - cam.x;
-        double oy = pos.getY() - cam.y;
-        double oz = pos.getZ() - cam.z;
-        PoseStack.Pose pose = poseStack.last();
+        VoxelShape shape = blockShape;
+        float width = mc.gameRenderer.getGameRenderState().windowRenderState.appropriateLineWidth;
 
-        shape.forAllEdges((x1, y1, z1, x2, y2, z2) ->
+        event.addCustomRenderer((state, buffer, poseStack, translucentPass, levelRenderState) ->
         {
-            float ax = (float) (0.5 + (x1 - 0.5) * sxz + ox);
-            float ay = (float) (y1 * sy + hop + oy);
-            float az = (float) (0.5 + (z1 - 0.5) * sxz + oz);
-            float bx = (float) (0.5 + (x2 - 0.5) * sxz + ox);
-            float by = (float) (y2 * sy + hop + oy);
-            float bz = (float) (0.5 + (z2 - 0.5) * sxz + oz);
+            if (state.isTranslucent() != translucentPass) return true;
 
-            float dx = bx - ax, dy = by - ay, dz = bz - az;
-            float len = Mth.sqrt(dx * dx + dy * dy + dz * dz);
-            if (len == 0f) return;
-            dx /= len; dy /= len; dz /= len;
+            Vec3 cam = levelRenderState.cameraRenderState.pos;
+            VertexConsumer consumer = buffer.getBuffer(RenderTypes.lines());
 
-            consumer.addVertex(pose, ax, ay, az).setColor(0f, 0f, 0f, 0.4f).setNormal(pose, dx, dy, dz);
-            consumer.addVertex(pose, bx, by, bz).setColor(0f, 0f, 0f, 0.4f).setNormal(pose, dx, dy, dz);
+            double ox = pos.getX() - cam.x;
+            double oy = pos.getY() - cam.y;
+            double oz = pos.getZ() - cam.z;
+            PoseStack.Pose pose = poseStack.last();
+
+            shape.forAllEdges((x1, y1, z1, x2, y2, z2) ->
+            {
+                float ax = (float) (0.5 + (x1 - 0.5) * sxz + ox);
+                float ay = (float) (y1 * sy + hop + oy);
+                float az = (float) (0.5 + (z1 - 0.5) * sxz + oz);
+                float bx = (float) (0.5 + (x2 - 0.5) * sxz + ox);
+                float by = (float) (y2 * sy + hop + oy);
+                float bz = (float) (0.5 + (z2 - 0.5) * sxz + oz);
+
+                float dx = bx - ax, dy = by - ay, dz = bz - az;
+                float len = Mth.sqrt(dx * dx + dy * dy + dz * dz);
+                if (len == 0f) return;
+                dx /= len; dy /= len; dz /= len;
+
+                consumer.addVertex(pose, ax, ay, az).setColor(0f, 0f, 0f, 0.4f).setNormal(pose, dx, dy, dz).setLineWidth(width);
+                consumer.addVertex(pose, bx, by, bz).setColor(0f, 0f, 0f, 0.4f).setNormal(pose, dx, dy, dz).setLineWidth(width);
+            });
+
+            return true;
         });
-
-        event.setCanceled(true);
     }
 
     @SubscribeEvent

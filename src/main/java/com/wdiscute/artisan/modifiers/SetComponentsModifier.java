@@ -51,7 +51,7 @@ public class SetComponentsModifier extends AbstractModifier
         for (ItemStack result : results)
         {
             if (outputs.isPresent())
-                if (!EntryOrTag.matchesAny(outputs.get(), result.getItemHolder(), BuiltInRegistries.ITEM)) continue;
+                if (!EntryOrTag.matchesAny(outputs.get(), result.typeHolder(), BuiltInRegistries.ITEM)) continue;
 
             result.applyComponents(components);
         }

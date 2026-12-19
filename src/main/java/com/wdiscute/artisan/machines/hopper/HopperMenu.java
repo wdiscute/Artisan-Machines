@@ -12,7 +12,7 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.neoforged.neoforge.items.SlotItemHandler;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 
 public class HopperMenu extends AbstractContainerMenu
 {
@@ -27,11 +27,11 @@ public class HopperMenu extends AbstractContainerMenu
 
         for (int y = 0; y < 3; y++)
             for (int x = 0; x < 3; x++)
-                addSlot(new SlotItemHandler(hbe.input, x + y * 3, 8 + x * 18, 17 + y * 18));
+                addSlot(new ResourceHandlerSlot(hbe.input, hbe.input::set, x + y * 3, 8 + x * 18, 17 + y * 18));
 
         for (int y = 0; y < 3; y++)
             for (int x = 0; x < 3; x++)
-                addSlot(new SlotItemHandler(hbe.inventory, x + y * 3, 116 + x * 18, 17 + y * 18)
+                addSlot(new ResourceHandlerSlot(hbe.inventory, hbe.inventory::set, x + y * 3, 116 + x * 18, 17 + y * 18)
                 {
                     @Override
                     public boolean mayPlace(ItemStack stack)
@@ -40,7 +40,7 @@ public class HopperMenu extends AbstractContainerMenu
                     }
                 });
 
-        addSlot(new SlotItemHandler(hbe.fuel, 0, 80, 53));
+        addSlot(new ResourceHandlerSlot(hbe.fuel, hbe.fuel::set, 0, 80, 53));
 
         for (int y = 0; y < 3; y++)
             for (int x = 0; x < 9; x++)

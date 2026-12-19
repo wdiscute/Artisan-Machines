@@ -1,20 +1,19 @@
 package com.wdiscute.artisan;
 
+import com.wdiscute.utils.ScreenUtils;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
-import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.ItemStack;
-import org.joml.Matrix4f;
 
 public record ItemLineTooltip(ItemStack stack, Component text) implements TooltipComponent
 {
     public record Client(ItemLineTooltip tooltip) implements ClientTooltipComponent
     {
         @Override
-        public int getHeight()
+        public int getHeight(Font font)
         {
             return 18;
         }
@@ -26,16 +25,16 @@ public record ItemLineTooltip(ItemStack stack, Component text) implements Toolti
         }
 
         @Override
-        public void renderText(Font font, int x, int y, Matrix4f matrix, MultiBufferSource.BufferSource bufferSource)
+        public void extractText(GuiGraphicsExtractor guiGraphics, Font font, int x, int y)
         {
             //text right of the item
-            font.drawInBatch(tooltip.text, x + 20, y + 4, -1, true, matrix, bufferSource, Font.DisplayMode.NORMAL, 0, 15728880);
+            ScreenUtils.text(guiGraphics, font, tooltip.text, x + 20, y + 4, -1, true);
         }
 
         @Override
-        public void renderImage(Font font, int x, int y, GuiGraphics guiGraphics)
+        public void extractImage(Font font, int x, int y, int w, int h, GuiGraphicsExtractor guiGraphics)
         {
-            guiGraphics.renderItem(tooltip.stack, x, y);
+            ScreenUtils.item(guiGraphics, tooltip.stack, x, y);
         }
     }
 }

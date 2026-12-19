@@ -17,7 +17,7 @@ public interface ArtisanDataAttachments
 
     Supplier<AttachmentType<List<AbstractModifier>>> MODIFIERS = ATTACHMENT_TYPES.register(
             "modifiers", () -> AttachmentType.builder(() -> List.<AbstractModifier>of())
-                    .serialize(AbstractModifier.CODEC.listOf())
+                    .serialize(AbstractModifier.CODEC.listOf().fieldOf("modifiers"))
                     .copyOnDeath()
                     .build()
     );

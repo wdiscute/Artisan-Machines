@@ -10,6 +10,7 @@ import com.wdiscute.utils.EntryOrTag;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.Utils;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -17,7 +18,6 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.tags.ItemTags;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.Blocks;
@@ -56,7 +56,7 @@ public class DGArtisanDataMapsProvider extends DataMapProvider
                         ArtisanBlockEntities.CHEESE_PRESS.get(),
                         new TransmuteOutputModifier(
                                 new TransmuteOutputModifier.TransmuteOutput(
-                                        Ingredient.of(Items.YELLOW_WOOL), new ItemStack(Items.YELLOW_GLAZED_TERRACOTTA), 1f
+                                        Ingredient.of(Items.YELLOW_WOOL), new MaybeStack(Items.YELLOW_GLAZED_TERRACOTTA), 1f
                                 )
                         )
                 ), false);
@@ -88,7 +88,7 @@ public class DGArtisanDataMapsProvider extends DataMapProvider
                 new MachineUpgrade(
                         ArtisanBlockEntities.CRYSTALARIUM.get(),
                         new TransmuteOutputModifier(
-                                new TransmuteOutputModifier.TransmuteOutput(Ingredient.of(Items.DIAMOND), Items.DIAMOND_BLOCK.getDefaultInstance(), 0.1f)
+                                new TransmuteOutputModifier.TransmuteOutput(Ingredient.of(Items.DIAMOND), new MaybeStack(Items.DIAMOND_BLOCK), 0.1f)
                         )
                 ),
                 false);
@@ -121,8 +121,9 @@ public class DGArtisanDataMapsProvider extends DataMapProvider
                 false);
 
         //Enkephalin - Mayonnaise Machine
-        ItemStack mayo = Items.WHITE_CARPET.getDefaultInstance();
-        mayo.set(DataComponents.CUSTOM_NAME, Component.literal("Supreme Mayo"));
+        MaybeStack mayo = new MaybeStack(BuiltInRegistries.ITEM.getKey(Items.WHITE_CARPET), 1, DataComponentPatch.builder()
+                .set(DataComponents.CUSTOM_NAME, Component.literal("Supreme Mayo"))
+                .build());
         itemUpgrades.add(ArtisanItems.ENKEPHALIN,
                 new MachineUpgrade(
                         ArtisanBlockEntities.MAYONNAISE_MACHINE.get(),
@@ -163,11 +164,12 @@ public class DGArtisanDataMapsProvider extends DataMapProvider
 
         var machineSettings = this.builder(ArtisanDataMaps.MACHINE_SETTINGS);
 
-        ItemStack battery = Items.DIAMOND.getDefaultInstance();
-        battery.set(DataComponents.CUSTOM_NAME, Component.literal("Battery"));
+        MaybeStack battery = new MaybeStack(BuiltInRegistries.ITEM.getKey(Items.DIAMOND), 1, DataComponentPatch.builder()
+                .set(DataComponents.CUSTOM_NAME, Component.literal("Battery"))
+                .build());
         machineSettings.add(ArtisanBlockEntities.CHARGING_ROD,
                 new MachineSettings(
-                        List.of(new StartRecipeModifier(List.of(new ChancedStack(new MaybeStack(battery))), 8, 0.1f, true)),
+                        List.of(new StartRecipeModifier(List.of(new ChancedStack(battery)), 8, 0.1f, true)),
                         1,
                         false
                 ),
@@ -196,22 +198,22 @@ public class DGArtisanDataMapsProvider extends DataMapProvider
         var mushroomLog = this.builder(ArtisanDataMaps.MUSHROOM_LOG);
 
         mushroomLog.add(Blocks.OAK_LEAVES.builtInRegistryHolder(),
-                new Utils.Duo<>(new ChancedStack(List.of(new MaybeStack(Items.BROWN_MUSHROOM.getDefaultInstance().copyWithCount(2))), 0.1f, true), 1), false);
+                new Utils.Duo<>(new ChancedStack(List.of(new MaybeStack(Items.BROWN_MUSHROOM, 2)), 0.1f, true), 1), false);
 
         mushroomLog.add(Blocks.BIRCH_LEAVES.builtInRegistryHolder(),
-                new Utils.Duo<>(new ChancedStack(List.of(new MaybeStack(Items.RED_MUSHROOM.getDefaultInstance().copyWithCount(2))), 0.1f, true), 2), false);
+                new Utils.Duo<>(new ChancedStack(List.of(new MaybeStack(Items.RED_MUSHROOM, 2)), 0.1f, true), 2), false);
 
         mushroomLog.add(Blocks.JUNGLE_LEAVES.builtInRegistryHolder(),
-                new Utils.Duo<>(new ChancedStack(List.of(new MaybeStack(Items.BAMBOO.getDefaultInstance().copyWithCount(3))), 0.08f, true), 3), false);
+                new Utils.Duo<>(new ChancedStack(List.of(new MaybeStack(Items.BAMBOO, 3)), 0.08f, true), 3), false);
 
         mushroomLog.add(Blocks.AZALEA_LEAVES.builtInRegistryHolder(),
-                new Utils.Duo<>(new ChancedStack(List.of(new MaybeStack(Items.GLOW_BERRIES.getDefaultInstance().copyWithCount(3)), new MaybeStack(Items.MOSS_BLOCK)), 0.06f, false), 4), false);
+                new Utils.Duo<>(new ChancedStack(List.of(new MaybeStack(Items.GLOW_BERRIES, 3), new MaybeStack(Items.MOSS_BLOCK)), 0.06f, false), 4), false);
 
         mushroomLog.add(Blocks.NETHER_WART_BLOCK.builtInRegistryHolder(),
-                new Utils.Duo<>(new ChancedStack(List.of(new MaybeStack(Items.CRIMSON_FUNGUS.getDefaultInstance())), 0.12f, true), 5), false);
+                new Utils.Duo<>(new ChancedStack(List.of(new MaybeStack(Items.CRIMSON_FUNGUS)), 0.12f, true), 5), false);
 
         mushroomLog.add(Blocks.WARPED_WART_BLOCK.builtInRegistryHolder(),
-                new Utils.Duo<>(new ChancedStack(List.of(new MaybeStack(Items.WARPED_FUNGUS.getDefaultInstance())), 0.12f, true), 6), false);
+                new Utils.Duo<>(new ChancedStack(List.of(new MaybeStack(Items.WARPED_FUNGUS)), 0.12f, true), 6), false);
 
     }
 }

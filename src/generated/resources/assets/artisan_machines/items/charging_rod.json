@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "artisan_machines:block/charging_rod_working"
+  }
+}

@@ -8,6 +8,7 @@ import com.wdiscute.artisan.machines.AbstractMachineBlock;
 import com.wdiscute.artisan.machines.AbstractMachineBlockEntity;
 import com.wdiscute.artisan.registry.ArtisanModifiers;
 import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.level.Level;
@@ -63,8 +64,8 @@ public class StartRecipeModifier extends AbstractModifier
             if (!machine.startWorking(null, output, hours)) return;
 
             //summon lightning bolt
-            LightningBolt lightningBolt = EntityType.LIGHTNING_BOLT.create(level);
-            Vec3 vec3 = Vec3.atLowerCornerWithOffset(machine.getBlockPos(), 0.5, 1.01, 0.5).offsetRandom(level.random, 0.7F);
+            LightningBolt lightningBolt = EntityType.LIGHTNING_BOLT.create(level, EntitySpawnReason.TRIGGERED);
+            Vec3 vec3 = Vec3.atLowerCornerWithOffset(machine.getBlockPos(), 0.5, 1.01, 0.5).offsetRandom(level.getRandom(), 0.7F);
             lightningBolt.setPos(vec3);
             level.addFreshEntity(lightningBolt);
         }

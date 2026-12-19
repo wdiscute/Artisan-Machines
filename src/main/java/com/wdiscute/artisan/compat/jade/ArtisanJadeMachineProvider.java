@@ -9,13 +9,13 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.ITooltip;
 import snownee.jade.api.config.IPluginConfig;
-import snownee.jade.api.ui.IElementHelper;
+import snownee.jade.api.ui.JadeUI;
 
 public class ArtisanJadeMachineProvider implements IBlockComponentProvider
 {
@@ -30,7 +30,6 @@ public class ArtisanJadeMachineProvider implements IBlockComponentProvider
 
         if (!state.equals(AbstractMachineBlock.State.IDLE))
         {
-            IElementHelper helper = IElementHelper.get();
             for (ChancedStack cs : ChancedStack.flatten(adbe.recipeResult))
             {
                 ItemStack is = cs.firstStack();
@@ -44,8 +43,8 @@ public class ArtisanJadeMachineProvider implements IBlockComponentProvider
                 if (cs.chance() < 1)
                     comp.append(Component.translatable("jade.artisan_machines.chance", Math.round(cs.chance() * 100)));
 
-                tooltip.add(helper.smallItem(is));
-                tooltip.append(helper.text(comp));
+                tooltip.add(JadeUI.smallItem(is));
+                tooltip.append(JadeUI.text(comp));
             }
         }
 
@@ -73,7 +72,7 @@ public class ArtisanJadeMachineProvider implements IBlockComponentProvider
     }
 
     @Override
-    public ResourceLocation getUid()
+    public Identifier getUid()
     {
         return Artisan.rl("machine_time");
     }

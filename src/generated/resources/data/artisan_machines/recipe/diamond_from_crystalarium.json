@@ -9,9 +9,7 @@
     }
   ],
   "ingredients": [
-    {
-      "item": "minecraft:diamond"
-    }
+    "minecraft:diamond"
   ],
   "modifiers": [
     {

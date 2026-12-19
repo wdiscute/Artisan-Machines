@@ -21,9 +21,7 @@
     }
   ],
   "ingredients": [
-    {
-      "item": "minecraft:salmon"
-    }
+    "minecraft:salmon"
   ],
   "modifiers": [
     {
@@ -38,7 +36,7 @@
           "stacks": [
             {
               "count": 2,
-              "id": "minecraft:feather"
+              "identifier": "minecraft:feather"
             }
           ],
           "tags": []

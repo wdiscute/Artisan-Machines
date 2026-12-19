@@ -14,8 +14,8 @@ import net.minecraft.core.Registry;
 import net.minecraft.core.RegistryCodecs;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -56,7 +56,7 @@ public interface ArtisanDataMaps
 
     static MachineUpgrade getOrDefault(ItemStack stack)
     {
-        MachineUpgrade data = stack.getItemHolder().getData(ARTISAN_UPGRADES);
+        MachineUpgrade data = stack.typeHolder().getData(ARTISAN_UPGRADES);
         if (data == null) return MachineUpgrade.EMPTY;
         return data;
     }
@@ -70,19 +70,19 @@ public interface ArtisanDataMaps
 
     static int getHopperCharges(ItemStack stack)
     {
-        Integer data = stack.getItemHolder().getData(HOPPER_FUEL);
+        Integer data = stack.typeHolder().getData(HOPPER_FUEL);
         if (data == null) return 0;
         return data;
     }
 
     static @Nullable Utils.Duo<Integer, List<ChancedStack>> getTapper(BlockState bs)
     {
-        return bs.getBlockHolder().getData(TAPPER);
+        return bs.typeHolder().getData(TAPPER);
     }
 
     static @Nullable Utils.Duo<ChancedStack, Integer> getMushroomLog(BlockState bs)
     {
-        return bs.getBlockHolder().getData(MUSHROOM_LOG);
+        return bs.typeHolder().getData(MUSHROOM_LOG);
     }
 
     static List<AbstractModifier> getEffectModifiers(Holder<MobEffect> effect)

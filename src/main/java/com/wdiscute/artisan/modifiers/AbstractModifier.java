@@ -12,7 +12,7 @@ import com.wdiscute.utils.EntryOrTag;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
@@ -27,9 +27,9 @@ import java.util.List;
 
 public abstract class AbstractModifier
 {
-    public static final Codec<AbstractModifier> CODEC = ResourceLocation.CODEC
+    public static final Codec<AbstractModifier> CODEC = Identifier.CODEC
             .dispatch(mod -> mod.getRegistryHolderOrThrow().getId(),
-                    rl -> Artisan.MODIFIER_REGISTRY.get(rl).getCodecOrThrow());
+                    rl -> Artisan.MODIFIER_REGISTRY.getValue(rl).getCodecOrThrow());
 
     public abstract MapCodec<? extends AbstractModifier> codec();
 
@@ -58,7 +58,7 @@ public abstract class AbstractModifier
 
     public Component getName()
     {
-        ResourceLocation id = getRegistryHolderOrThrow().getId();
+        Identifier id = getRegistryHolderOrThrow().getId();
         return Component.translatableWithFallback("modifier." + id.getNamespace() + "." + id.getPath(), id.toString());
     }
 
@@ -109,7 +109,7 @@ public abstract class AbstractModifier
         for (EntryOrTag<Item> entry : entries)
         {
             if (entry instanceof EntryOrTag.Entry<Item> e)
-                names.add(BuiltInRegistries.ITEM.get(e.key()).getDescription());
+                names.add(Component.translatable(BuiltInRegistries.ITEM.getValue(e.key()).getDescriptionId()));
             if (entry instanceof EntryOrTag.Tag<Item> t)
                 names.add(tagName(t.tag()));
         }
@@ -123,7 +123,7 @@ public abstract class AbstractModifier
         for (EntryOrTag<T> entry : entries)
         {
             if (entry instanceof EntryOrTag.Entry<T> e)
-                names.add(Component.translatableWithFallback(entry.getTranslation(prefix), e.key().location().toString()));
+                names.add(Component.translatableWithFallback(entry.getTranslation(prefix), e.key().identifier().toString()));
             if (entry instanceof EntryOrTag.Tag<T> t)
                 names.add(tagName(t.tag()));
         }

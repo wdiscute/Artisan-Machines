@@ -8,18 +8,10 @@
     }
   ],
   "ingredients": [
-    {
-      "item": "minecraft:cactus"
-    },
-    {
-      "item": "minecraft:cactus"
-    },
-    {
-      "item": "minecraft:cactus"
-    },
-    {
-      "item": "minecraft:cactus"
-    }
+    "minecraft:cactus",
+    "minecraft:cactus",
+    "minecraft:cactus",
+    "minecraft:cactus"
   ],
   "modifiers": [
     {
@@ -27,12 +19,9 @@
       "transmutations": [
         {
           "chance": 0.1,
-          "original": {
-            "item": "minecraft:sea_pickle"
-          },
+          "original": "minecraft:sea_pickle",
           "transmuted": {
-            "count": 1,
-            "id": "minecraft:slime_ball"
+            "identifier": "minecraft:slime_ball"
           }
         }
       ]

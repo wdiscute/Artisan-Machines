@@ -11,14 +11,13 @@ import com.wdiscute.utils.TickableBlockEntity;
 import com.wdiscute.utils.ValueHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.UUIDUtil;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -26,9 +25,16 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.ItemHandlerHelper;
-import net.neoforged.neoforge.items.ItemStackHandler;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.transfer.DelegatingResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -43,78 +49,60 @@ public class HopperBlockEntity extends BlockEntity implements TickableBlockEntit
     public int charges = 0;
     public int maxCharges = 0;
 
-    public ItemStackHandler fuel = new ItemStackHandler(1)
+    public ItemStacksResourceHandler fuel = new ItemStacksResourceHandler(1)
     {
         @Override
-        public boolean isItemValid(int slot, ItemStack stack)
+        public boolean isValid(int index, ItemResource resource)
         {
-            return ArtisanDataMaps.getHopperCharges(stack) > 0;
+            return ArtisanDataMaps.getHopperCharges(resource.toStack()) > 0;
         }
 
         @Override
-        protected void onContentsChanged(int slot)
+        protected void onContentsChanged(int index, ItemStack previousContents)
         {
             setChanged();
         }
     };
 
-    public ItemStackHandler input = new ItemStackHandler(9)
+    public ItemStacksResourceHandler input = new ItemStacksResourceHandler(9)
     {
         @Override
-        protected void onContentsChanged(int slot)
+        protected void onContentsChanged(int index, ItemStack previousContents)
         {
             setChanged();
         }
     };
 
-    public ItemStackHandler inventory = new ItemStackHandler(9)
+    public ItemStacksResourceHandler inventory = new ItemStacksResourceHandler(9)
     {
         @Override
-        protected void onContentsChanged(int slot)
+        protected void onContentsChanged(int index, ItemStack previousContents)
         {
             setChanged();
         }
     };
 
-    IItemHandler inputHandler = insertOnly(input);
-    IItemHandler fuelHandler = insertOnly(fuel);
+    ResourceHandler<ItemResource> inputHandler = insertOnly(input);
+    ResourceHandler<ItemResource> fuelHandler = insertOnly(fuel);
 
-    IItemHandler outputHandler = new IItemHandler()
+    ResourceHandler<ItemResource> outputHandler = new DelegatingResourceHandler<>(inventory)
     {
         @Override
-        public int getSlots()
-        {
-            return inventory.getSlots();
-        }
-
-        @Override
-        public ItemStack getStackInSlot(int slot)
-        {
-            return inventory.getStackInSlot(slot);
-        }
-
-        @Override
-        public ItemStack insertItem(int slot, ItemStack stack, boolean simulate)
-        {
-            return stack;
-        }
-
-        @Override
-        public ItemStack extractItem(int slot, int amount, boolean simulate)
-        {
-            return inventory.extractItem(slot, amount, simulate);
-        }
-
-        @Override
-        public int getSlotLimit(int slot)
-        {
-            return inventory.getSlotLimit(slot);
-        }
-
-        @Override
-        public boolean isItemValid(int slot, ItemStack stack)
+        public boolean isValid(int index, ItemResource resource)
         {
             return false;
+        }
+
+        @Override
+        public int insert(int index, ItemResource resource, int amount, TransactionContext transaction)
+        {
+            return 0;
+        }
+
+        @Override
+        public int insert(ItemResource resource, int amount, TransactionContext transaction)
+        {
+            return 0;
         }
     };
 
@@ -143,49 +131,25 @@ public class HopperBlockEntity extends BlockEntity implements TickableBlockEntit
         return ArtisanConfig.HOPPER_RANGE_Z.get();
     }
 
-    private static IItemHandler insertOnly(ItemStackHandler handler)
+    private static ResourceHandler<ItemResource> insertOnly(ItemStacksResourceHandler handler)
     {
-        return new IItemHandler()
+        return new DelegatingResourceHandler<>(handler)
         {
             @Override
-            public int getSlots()
+            public int extract(int index, ItemResource resource, int amount, TransactionContext transaction)
             {
-                return handler.getSlots();
+                return 0;
             }
 
             @Override
-            public ItemStack getStackInSlot(int slot)
+            public int extract(ItemResource resource, int amount, TransactionContext transaction)
             {
-                return handler.getStackInSlot(slot);
-            }
-
-            @Override
-            public ItemStack insertItem(int slot, ItemStack stack, boolean simulate)
-            {
-                return handler.insertItem(slot, stack, simulate);
-            }
-
-            @Override
-            public ItemStack extractItem(int slot, int amount, boolean simulate)
-            {
-                return ItemStack.EMPTY;
-            }
-
-            @Override
-            public int getSlotLimit(int slot)
-            {
-                return handler.getSlotLimit(slot);
-            }
-
-            @Override
-            public boolean isItemValid(int slot, ItemStack stack)
-            {
-                return handler.isItemValid(slot, stack);
+                return 0;
             }
         };
     }
 
-    public @Nullable IItemHandler getItemHandler(@Nullable Direction side)
+    public @Nullable ResourceHandler<ItemResource> getItemHandler(@Nullable Direction side)
     {
         if (side == null) return null;
         if (side == Direction.UP) return inputHandler;
@@ -228,9 +192,7 @@ public class HopperBlockEntity extends BlockEntity implements TickableBlockEntit
 
     private void insert(ServerLevel level, BlockPos bp, AbstractMachineBlockEntity adbe)
     {
-        List<ItemStack> stacks = new ArrayList<>();
-        for (int i = 0; i < input.getSlots(); i++)
-            stacks.add(input.getStackInSlot(i));
+        List<ItemStack> stacks = new ArrayList<>(input.copyToList());
 
         for (ItemStack stack : stacks)
         {
@@ -238,6 +200,10 @@ public class HopperBlockEntity extends BlockEntity implements TickableBlockEntit
 
             if (adbe.tryStartRecipe(stack, stacks, true))
             {
+                //write the consumed stacks back
+                for (int i = 0; i < stacks.size(); i++)
+                    input.set(i, ItemResource.of(stacks.get(i)), stacks.get(i).getCount());
+
                 level.playSound(null, bp, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS);
                 useCharge(adbe);
                 return;
@@ -251,14 +217,15 @@ public class HopperBlockEntity extends BlockEntity implements TickableBlockEntit
         if (!canFit(results)) return;
 
         for (ItemStack stack : adbe.harvest(modifiers, results))
-            ItemHandlerHelper.insertItemStacked(inventory, stack, false);
+            if (!stack.isEmpty())
+                ResourceHandlerUtil.insertStacking(inventory, ItemResource.of(stack), stack.getCount(), null);
 
         useCharge(adbe);
     }
 
     private boolean hasCharge()
     {
-        return charges > 0 || ArtisanDataMaps.getHopperCharges(fuel.getStackInSlot(0)) > 0;
+        return charges > 0 || ArtisanDataMaps.getHopperCharges(fuel.getResource(0).toStack()) > 0;
     }
 
     private void useCharge(AbstractMachineBlockEntity adbe)
@@ -267,9 +234,9 @@ public class HopperBlockEntity extends BlockEntity implements TickableBlockEntit
 
         if (charges <= 0)
         {
-            charges = ArtisanDataMaps.getHopperCharges(fuel.getStackInSlot(0));
+            charges = ArtisanDataMaps.getHopperCharges(fuel.getResource(0).toStack());
             maxCharges = charges;
-            fuel.extractItem(0, 1, false);
+            fuel.set(0, fuel.getResource(0), fuel.getAmountAsInt(0) - 1);
         }
 
         charges--;
@@ -278,16 +245,15 @@ public class HopperBlockEntity extends BlockEntity implements TickableBlockEntit
 
     private boolean canFit(List<ItemStack> results)
     {
-        ItemStackHandler copy = new ItemStackHandler(inventory.getSlots());
+        //simulate inserting everything, then roll back
+        try (Transaction tx = Transaction.openRoot())
+        {
+            for (ItemStack stack : results)
+                if (!stack.isEmpty() && ResourceHandlerUtil.insertStacking(inventory, ItemResource.of(stack), stack.getCount(), tx) < stack.getCount())
+                    return false;
 
-        for (int i = 0; i < inventory.getSlots(); i++)
-            copy.setStackInSlot(i, inventory.getStackInSlot(i).copy());
-
-        for (ItemStack stack : results)
-            if (!ItemHandlerHelper.insertItemStacked(copy, stack.copy(), false).isEmpty())
-                return false;
-
-        return true;
+            return true;
+        }
     }
 
     @Override
@@ -314,30 +280,50 @@ public class HopperBlockEntity extends BlockEntity implements TickableBlockEntit
     }
 
     @Override
-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries)
+    public void preRemoveSideEffects(BlockPos pos, BlockState state)
     {
-        super.saveAdditional(tag, registries);
+        super.preRemoveSideEffects(pos, state);
 
-        ValueHelper.store("player", UUIDUtil.CODEC, player, tag);
-        ValueHelper.store("modifiers", AbstractModifier.CODEC.listOf(), modifiers, tag, registries);
-        ValueHelper.store("charges", Codec.INT, charges, tag);
-        ValueHelper.store("max_charges", Codec.INT, maxCharges, tag);
-        tag.put("fuel", fuel.serializeNBT(registries));
-        tag.put("input", input.serializeNBT(registries));
-        tag.put("inventory", inventory.serializeNBT(registries));
+        List<ItemStack> stacks = new ArrayList<>(fuel.copyToList());
+        stacks.addAll(input.copyToList());
+        stacks.addAll(inventory.copyToList());
+
+        for (ItemStack stack : stacks)
+        {
+            if (stack.isEmpty()) continue;
+
+            Vec3 vec3 = Vec3.atLowerCornerWithOffset(pos, 0.5, 0.5, 0.5).offsetRandom(level.getRandom(), 0.7F);
+            ItemEntity itementity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), stack.copy());
+            itementity.setDefaultPickUpDelay();
+            level.addFreshEntity(itementity);
+        }
     }
 
     @Override
-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries)
+    protected void saveAdditional(ValueOutput output)
     {
-        super.loadAdditional(tag, registries);
+        super.saveAdditional(output);
 
-        player = ValueHelper.read("player", UUIDUtil.CODEC, tag).orElse(null);
-        modifiers = ValueHelper.read("modifiers", AbstractModifier.CODEC.listOf(), tag, registries).orElse(List.of());
-        charges = ValueHelper.read("charges", Codec.INT, tag).orElse(0);
-        maxCharges = ValueHelper.read("max_charges", Codec.INT, tag).orElse(0);
-        fuel.deserializeNBT(registries, tag.getCompound("fuel"));
-        input.deserializeNBT(registries, tag.getCompound("input"));
-        inventory.deserializeNBT(registries, tag.getCompound("inventory"));
+        ValueHelper.store("player", UUIDUtil.CODEC, player, output);
+        ValueHelper.store("modifiers", AbstractModifier.CODEC.listOf(), modifiers, output);
+        ValueHelper.store("charges", Codec.INT, charges, output);
+        ValueHelper.store("max_charges", Codec.INT, maxCharges, output);
+        fuel.serialize(output.child("fuel"));
+        input.serialize(output.child("input"));
+        inventory.serialize(output.child("inventory"));
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input)
+    {
+        super.loadAdditional(input);
+
+        player = ValueHelper.read("player", UUIDUtil.CODEC, input).orElse(null);
+        modifiers = ValueHelper.read("modifiers", AbstractModifier.CODEC.listOf(), input).orElse(List.of());
+        charges = ValueHelper.read("charges", Codec.INT, input).orElse(0);
+        maxCharges = ValueHelper.read("max_charges", Codec.INT, input).orElse(0);
+        fuel.deserialize(input.childOrEmpty("fuel"));
+        this.input.deserialize(input.childOrEmpty("input"));
+        inventory.deserialize(input.childOrEmpty("inventory"));
     }
 }

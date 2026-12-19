@@ -8,9 +8,7 @@
     }
   ],
   "ingredients": [
-    {
-      "item": "minecraft:milk_bucket"
-    }
+    "minecraft:milk_bucket"
   ],
   "modifiers": [
     {

@@ -11,11 +11,11 @@ import mezz.jei.api.helpers.IGuiHelper;
 import mezz.jei.api.recipe.IFocusGroup;
 import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
@@ -63,13 +63,13 @@ public class ArtisanJeiTapperRecipe extends AbstractRecipeCategory<ArtisanJeiTap
     }
 
     @Override
-    public void draw(Recipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics g, double mouseX, double mouseY)
+    public void draw(Recipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor g, double mouseX, double mouseY)
     {
         ArtisanJeiPlugin.drawProcessingTime(g, recipe.processing, 95, 25);
     }
 
     @Override
-    public ResourceLocation getRegistryName(Recipe recipe)
+    public Identifier getRegistryName(Recipe recipe)
     {
         return BuiltInRegistries.BLOCK.getKey(recipe.log);
     }
@@ -80,7 +80,7 @@ public class ArtisanJeiTapperRecipe extends AbstractRecipeCategory<ArtisanJeiTap
         {
             return new Recipe(
                     duo.first(),
-                    BuiltInRegistries.BLOCK.get(key),
+                    BuiltInRegistries.BLOCK.getValue(key),
                     ArtisanJeiPlugin.condenseOutputs(duo.second())
             );
         }

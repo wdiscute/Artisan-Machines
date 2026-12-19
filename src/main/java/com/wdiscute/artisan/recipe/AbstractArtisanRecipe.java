@@ -2,9 +2,6 @@ package com.wdiscute.artisan.recipe;
 
 import com.wdiscute.artisan.ChancedStack;
 import com.wdiscute.artisan.modifiers.AbstractModifier;
-import net.minecraft.core.HolderLookup;
-import net.minecraft.core.NonNullList;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.ItemLike;
@@ -59,28 +56,38 @@ public abstract class AbstractArtisanRecipe implements Recipe<ArtisanRecipeInput
     }
 
     @Override
-    public ItemStack assemble(ArtisanRecipeInput input, HolderLookup.Provider registries)
+    public ItemStack assemble(ArtisanRecipeInput input)
     {
         return this.result.getFirst().firstStack();
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height)
+    public boolean showNotification()
     {
-        return true;
+        return false;
+    }
+
+    @Override
+    public String group()
+    {
+        return "";
+    }
+
+    @Override
+    public PlacementInfo placementInfo()
+    {
+        return PlacementInfo.NOT_PLACEABLE;
+    }
+
+    @Override
+    public RecipeBookCategory recipeBookCategory()
+    {
+        return null;
     }
 
     public int getHours()
     {
         return processing_hours;
-    }
-
-    @Override
-    public NonNullList<Ingredient> getIngredients()
-    {
-        NonNullList<Ingredient> nonnulllist = NonNullList.create();
-        nonnulllist.addAll(List.copyOf(this.ingredients));
-        return nonnulllist;
     }
 
     //Kuhn’s augmenting-path algorithm
@@ -124,33 +131,21 @@ public abstract class AbstractArtisanRecipe implements Recipe<ArtisanRecipeInput
         return false;
     }
 
-    @Override
-    public ItemStack getResultItem(HolderLookup.Provider registries)
-    {
-        return this.result.getFirst().firstStack();
-    }
-
     public List<ChancedStack> getResult()
     {
         return this.result;
     }
 
     @Override
-    public @NotNull RecipeType<?> getType()
+    public @NotNull RecipeType<AbstractArtisanRecipe> getType()
     {
         return type.get();
     }
 
     @Override
-    public RecipeSerializer<?> getSerializer()
+    public RecipeSerializer<AbstractArtisanRecipe> getSerializer()
     {
         return serializer.get();
-    }
-
-    @Override
-    public ItemStack getToastSymbol()
-    {
-        return new ItemStack(machine);
     }
 
     public interface Factory<T extends AbstractArtisanRecipe>

@@ -53,7 +53,7 @@ public class MultiplyOutputModifier extends AbstractModifier
         for (ItemStack result : results)
         {
             //outputs that aren't multiplied
-            boolean matches = outputs.isEmpty() || EntryOrTag.matchesAny(outputs.get(), result.getItemHolder(), BuiltInRegistries.ITEM);
+            boolean matches = outputs.isEmpty() || EntryOrTag.matchesAny(outputs.get(), result.typeHolder(), BuiltInRegistries.ITEM);
             if (!matches)
             {
                 multiplied.add(result);

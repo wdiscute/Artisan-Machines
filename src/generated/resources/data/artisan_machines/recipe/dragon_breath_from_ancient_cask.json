@@ -8,9 +8,7 @@
     }
   ],
   "ingredients": [
-    {
-      "item": "minecraft:sweet_berries"
-    }
+    "minecraft:sweet_berries"
   ],
   "modifiers": [
     {

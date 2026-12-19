@@ -1,13 +1,12 @@
 package com.wdiscute.artisan.machines;
 
 import com.mojang.serialization.MapCodec;
-import com.wdiscute.artisan.event.MachineEvent;
 import com.wdiscute.artisan.modifiers.AbstractModifier;
 import com.wdiscute.artisan.registry.ArtisanDataMaps;
 import com.wdiscute.artisan.upgrades.MachineSettings;
 import com.wdiscute.artisan.upgrades.MachineUpgrade;
-import com.wdiscute.utils.MaybeStack;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
@@ -16,7 +15,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
-import net.minecraft.world.ItemInteractionResult;
+import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -33,11 +32,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
-import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.common.NeoForge;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
@@ -46,7 +43,7 @@ import java.util.List;
 
 public abstract class AbstractMachineBlock extends BaseEntityBlock
 {
-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final EnumProperty<State> STATE = EnumProperty.create("state", State.class);
     public static final BooleanProperty UPGRADED = BooleanProperty.create("upgraded");
 
@@ -71,16 +68,16 @@ public abstract class AbstractMachineBlock extends BaseEntityBlock
     }
 
     @Override
-    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos)
+    protected int getAnalogOutputSignal(BlockState state, Level level, BlockPos pos, Direction direction)
     {
         if (level.getBlockEntity(pos) instanceof AbstractMachineBlockEntity adbe) return adbe.getComparatorSignal();
         return 0;
     }
 
     @Override
-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
+    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult)
     {
-        ItemInteractionResult result = null;
+        InteractionResult result = null;
         BlockState blockState = level.getBlockState(pos);
 
         //idle state interaction logic
@@ -109,22 +106,22 @@ public abstract class AbstractMachineBlock extends BaseEntityBlock
                                         20, 0.3f, 1, 0.3f, 0);
                                 adbe.putUpgrade(stack, machineUpgrade);
                                 stack.shrink(1);
-                                return ItemInteractionResult.SUCCESS;
+                                return InteractionResult.SUCCESS;
                             }
 
-                            return ItemInteractionResult.SUCCESS;
+                            return InteractionResult.SUCCESS;
                         }
                         //no free upgrade slot
-                        else if (!level.isClientSide)
-                            player.displayClientMessage(Component.translatable("block.artisan_machines.machine.upgrade_full"), true);
+                        else if (!level.isClientSide())
+                            player.sendOverlayMessage(Component.translatable("block.artisan_machines.machine.upgrade_full"));
                     }
                     //same upgrade already inside
-                    else if (!level.isClientSide)
-                        player.displayClientMessage(Component.translatable("block.artisan_machines.machine.upgrade_repeated"), true);
+                    else if (!level.isClientSide())
+                        player.sendOverlayMessage(Component.translatable("block.artisan_machines.machine.upgrade_repeated"));
                 }
                 //upgrade isn't made for this machine
-                else if (!level.isClientSide)
-                    player.displayClientMessage(Component.translatable("block.artisan_machines.machine.upgrade_wrong_machine"), true);
+                else if (!level.isClientSide())
+                    player.sendOverlayMessage(Component.translatable("block.artisan_machines.machine.upgrade_wrong_machine"));
             }
 
 
@@ -138,16 +135,16 @@ public abstract class AbstractMachineBlock extends BaseEntityBlock
 
                 if (level.getBlockEntity(pos) instanceof AbstractMachineBlockEntity adbe)
                 {
-                    List<ItemStack> inventory = new ArrayList<>(player.getInventory().items);
-                    inventory.addAll(player.getInventory().offhand);
+                    List<ItemStack> inventory = new ArrayList<>(player.getInventory().getNonEquipmentItems());
+                    inventory.add(player.getOffhandItem());
 
                     if (adbe.tryStartRecipe(stack, inventory, !player.isCreative()))
                     {
                         level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS);
-                        return ItemInteractionResult.SUCCESS;
+                        return InteractionResult.SUCCESS;
                     }
 
-                    return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+                    return InteractionResult.TRY_WITH_EMPTY_HAND;
                 }
             }
         }
@@ -155,7 +152,7 @@ public abstract class AbstractMachineBlock extends BaseEntityBlock
         //working state interaction logic
         if (blockState.getValue(STATE).equals(State.WORKING))
         {
-            if (!level.isClientSide && level.getBlockEntity(pos) instanceof AbstractMachineBlockEntity adbe)
+            if (!level.isClientSide() && level.getBlockEntity(pos) instanceof AbstractMachineBlockEntity adbe)
             {
                 //dirty check to prevent crashes/not saving the world to lock that block into negative hours remaining
                 if (adbe.getHoursRemaining() < 0)
@@ -164,25 +161,25 @@ public abstract class AbstractMachineBlock extends BaseEntityBlock
                     displayTimeRemainingClientMessage(player, adbe);
             }
 
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         //harvestable state interaction logic
         if (blockState.getValue(STATE).equals(State.HARVESTABLE))
         {
-            if (!level.isClientSide && level.getBlockEntity(pos) instanceof AbstractMachineBlockEntity adbe)
+            if (!level.isClientSide() && level.getBlockEntity(pos) instanceof AbstractMachineBlockEntity adbe)
             {
                 level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS);
                 //all harvesting logic is done on block entity
                 for (ItemStack is : adbe.harvest(AbstractModifier.getPlayerModifiers(player)))
                 {
-                    Vec3 vec3 = Vec3.atLowerCornerWithOffset(pos, 0.5, 1.01, 0.5).offsetRandom(level.random, 0.7F);
+                    Vec3 vec3 = Vec3.atLowerCornerWithOffset(pos, 0.5, 1.01, 0.5).offsetRandom(level.getRandom(), 0.7F);
                     ItemEntity itementity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), is);
                     itementity.setDefaultPickUpDelay();
                     level.addFreshEntity(itementity);
                 }
             }
-            return ItemInteractionResult.SUCCESS;
+            return InteractionResult.SUCCESS;
         }
 
         if (result != null)
@@ -244,54 +241,6 @@ public abstract class AbstractMachineBlock extends BaseEntityBlock
         return false;
     }
 
-    @Override
-    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston)
-    {
-        //prevents running on setBlock() etc
-        if (state.is(newState.getBlock())) return;
-
-        if (level.getBlockEntity(pos) instanceof AbstractMachineBlockEntity ambe)
-        {
-            //drop result if harvestable
-            if (state.getValue(AbstractMachineBlock.STATE).equals(State.HARVESTABLE))
-            {
-                List<ItemStack> results = ambe.getHarvestResults(List.of());
-                ambe.getModifiers().forEach(o -> o.onHarvest(ambe));
-                NeoForge.EVENT_BUS.post(new MachineEvent.Harvested(ambe, List.of(), results));
-
-                for (ItemStack stack : results)
-                {
-                    Vec3 vec3 = Vec3.atLowerCornerWithOffset(pos, 0.5, 1.01, 0.5).offsetRandom(level.random, 0.7F);
-                    ItemEntity itementity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), stack);
-                    itementity.setDefaultPickUpDelay();
-                    level.addFreshEntity(itementity);
-                }
-            }
-            //drop items stored if working/idle
-            else
-            {
-                for (ItemStack stack : ambe.getItems().stream().map(MaybeStack::toStack).toList())
-                {
-                    Vec3 vec3 = Vec3.atLowerCornerWithOffset(pos, 0.5, 1.01, 0.5).offsetRandom(level.random, 0.7F);
-                    ItemEntity itementity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), stack);
-                    itementity.setDefaultPickUpDelay();
-                    level.addFreshEntity(itementity);
-                }
-            }
-
-            //drop upgrades regardless
-            for (ItemStack stack : ambe.upgrades.stream().map(MaybeStack::toStack).toList())
-            {
-                Vec3 vec3 = Vec3.atLowerCornerWithOffset(pos, 0.5, 1.01, 0.5).offsetRandom(level.random, 0.7F);
-                ItemEntity itementity = new ItemEntity(level, vec3.x(), vec3.y(), vec3.z(), stack);
-                itementity.setDefaultPickUpDelay();
-                level.addFreshEntity(itementity);
-            }
-        }
-
-        super.onRemove(state, level, pos, newState, movedByPiston);
-    }
-
     public void displayTimeRemainingClientMessage(Player player, AbstractMachineBlockEntity adbe)
     {
         if (!adbe.getResultItem().isEmpty())
@@ -314,9 +263,9 @@ public abstract class AbstractMachineBlock extends BaseEntityBlock
             }
 
             ItemStack stack = adbe.recipeResult.getFirst().firstStack();
-            player.displayClientMessage(Component.translatable("block.artisan_machines.machine.currently_making",
+            player.sendOverlayMessage(Component.translatable("block.artisan_machines.machine.currently_making",
                             stack.getHoverName(), stack.getCount() == 1 ? "- " : "x" + stack.getCount() + " - ")
-                    .append(comp), true);
+                    .append(comp));
         }
 
     }

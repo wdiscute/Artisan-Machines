@@ -8,14 +8,14 @@ import net.minecraft.advancements.Advancement;
 import net.minecraft.advancements.AdvancementRequirements;
 import net.minecraft.advancements.AdvancementRewards;
 import net.minecraft.advancements.Criterion;
-import net.minecraft.advancements.critereon.RecipeUnlockedTrigger;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.advancements.criterion.RecipeUnlockedTrigger;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.recipes.RecipeBuilder;
 import net.minecraft.data.recipes.RecipeOutput;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.item.crafting.Recipe;
 
 import javax.annotation.Nullable;
 import java.util.*;
@@ -50,19 +50,19 @@ public class ArtisanRecipeBuilder implements RecipeBuilder
         this.requiredUpgrades = List.of();
     }
 
-    public ArtisanRecipeBuilder(ItemStack result, AbstractArtisanRecipe.Factory<?> factory, int processing_time, List<Ingredient> requiredUpgrades, Ingredient... ingredients)
+    public ArtisanRecipeBuilder(MaybeStack result, AbstractArtisanRecipe.Factory<?> factory, int processing_time, List<Ingredient> requiredUpgrades, Ingredient... ingredients)
     {
         this.ingredients = Arrays.stream(ingredients).toList();
-        this.stackResult = List.of(new ChancedStack(new MaybeStack(result)));
+        this.stackResult = List.of(new ChancedStack(result));
         this.processing_time = processing_time;
         this.factory = factory;
         this.requiredUpgrades = requiredUpgrades;
     }
 
-    public ArtisanRecipeBuilder(ItemStack result, AbstractArtisanRecipe.Factory<?> factory, int processing_time, Ingredient... ingredients)
+    public ArtisanRecipeBuilder(MaybeStack result, AbstractArtisanRecipe.Factory<?> factory, int processing_time, Ingredient... ingredients)
     {
         this.ingredients = Arrays.stream(ingredients).toList();
-        this.stackResult = List.of(new ChancedStack(new MaybeStack(result)));
+        this.stackResult = List.of(new ChancedStack(result));
         this.processing_time = processing_time;
         this.factory = factory;
         this.requiredUpgrades = List.of();
@@ -91,36 +91,30 @@ public class ArtisanRecipeBuilder implements RecipeBuilder
     }
 
     @Override
-    public Item getResult()
+    public ResourceKey<Recipe<?>> defaultId()
     {
-        return this.stackResult.getFirst().firstStack().getItem();
-    }
-
-    @Override
-    public void save(RecipeOutput recipeOutput)
-    {
-        save(recipeOutput, Artisan.rl(
-                BuiltInRegistries.ITEM.getKey(stackResult.getFirst().firstStack().getItem()).getPath()
+        return ResourceKey.create(Registries.RECIPE, Artisan.rl(
+                stackResult.getFirst().stacks().getFirst().identifier().getPath()
                         + "_from_" + group));
     }
-
 
     @Override
     public void save(RecipeOutput recipeOutput, String append)
     {
-        save(recipeOutput, Artisan.rl(
-                BuiltInRegistries.ITEM.getKey(stackResult.getFirst().firstStack().getItem()).getPath()
-                        + "_from_" + group + "_" + append));
+        save(recipeOutput, ResourceKey.create(Registries.RECIPE, Artisan.rl(
+                stackResult.getFirst().stacks().getFirst().identifier().getPath()
+                        + "_from_" + group + "_" + append)));
     }
 
     @Override
-    public void save(RecipeOutput recipeOutput, ResourceLocation id)
+    public void save(RecipeOutput recipeOutput, ResourceKey<Recipe<?>> key)
     {
+        Identifier id = key.identifier();
         this.ensureValid(id);
 
         Advancement.Builder advancement$builder = recipeOutput.advancement()
-                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(id))
-                .rewards(AdvancementRewards.Builder.recipe(id))
+                .addCriterion("has_the_recipe", RecipeUnlockedTrigger.unlocked(key))
+                .rewards(AdvancementRewards.Builder.recipe(key))
                 .requirements(AdvancementRequirements.Strategy.OR);
 
         this.criteria.forEach(advancement$builder::addCriterion);
@@ -128,11 +122,11 @@ public class ArtisanRecipeBuilder implements RecipeBuilder
         AbstractArtisanRecipe abstractArtisanRecipe = this.factory
                 .create(this.ingredients, this.stackResult, this.processing_time, this.requiredUpgrades, this.rank, this.modifiers);
 
-        recipeOutput.accept(id, abstractArtisanRecipe, advancement$builder
+        recipeOutput.accept(key, abstractArtisanRecipe, advancement$builder
                 .build(id.withPrefix("recipes/")));
     }
 
-    private void ensureValid(ResourceLocation id)
+    private void ensureValid(Identifier id)
     {
         if (this.criteria.isEmpty())
         {

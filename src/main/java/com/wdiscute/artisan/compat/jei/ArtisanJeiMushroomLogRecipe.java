@@ -16,12 +16,12 @@ import mezz.jei.api.recipe.RecipeType;
 import mezz.jei.api.recipe.category.AbstractRecipeCategory;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
+import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredBlock;
 
@@ -66,7 +66,7 @@ public class ArtisanJeiMushroomLogRecipe extends AbstractRecipeCategory<ArtisanJ
     }
 
     @Override
-    public void draw(Recipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics g, double mouseX, double mouseY)
+    public void draw(Recipe recipe, IRecipeSlotsView recipeSlotsView, GuiGraphicsExtractor g, double mouseX, double mouseY)
     {
         Font font = Minecraft.getInstance().font;
 
@@ -108,7 +108,7 @@ public class ArtisanJeiMushroomLogRecipe extends AbstractRecipeCategory<ArtisanJ
     }
 
     @Override
-    public ResourceLocation getRegistryName(Recipe recipe)
+    public Identifier getRegistryName(Recipe recipe)
     {
         return BuiltInRegistries.BLOCK.getKey(recipe.block);
     }
@@ -118,7 +118,7 @@ public class ArtisanJeiMushroomLogRecipe extends AbstractRecipeCategory<ArtisanJ
         public static Recipe of(ResourceKey<Block> key, Utils.Duo<ChancedStack, Integer> duo)
         {
             return new Recipe(
-                    BuiltInRegistries.BLOCK.get(key),
+                    BuiltInRegistries.BLOCK.getValue(key),
                     duo.first(),
                     duo.second()
             );

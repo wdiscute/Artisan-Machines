@@ -8,9 +8,7 @@
     }
   ],
   "ingredients": [
-    {
-      "item": "minecraft:dirt"
-    }
+    "minecraft:dirt"
   ],
   "modifiers": [
     {

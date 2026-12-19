@@ -4,32 +4,27 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.wdiscute.artisan.ArtisanConfig;
-import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.block.BlockRenderDispatcher;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.block.MovingBlockRenderState;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.client.resources.model.BakedModel;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.RenderTypeHelper;
-import net.neoforged.neoforge.client.model.data.ModelData;
+import org.jspecify.annotations.Nullable;
 
-public class MachineBlockRenderer implements BlockEntityRenderer<AbstractMachineBlockEntity>
+public class MachineBlockRenderer implements BlockEntityRenderer<AbstractMachineBlockEntity, MachineBlockRenderer.State>
 {
-    final BlockRenderDispatcher blockRenderer;
-
     public MachineBlockRenderer(BlockEntityRendererProvider.Context context)
     {
-        blockRenderer = context.getBlockRenderDispatcher();
     }
 
     private static void box(VertexConsumer vc, PoseStack.Pose pose, float x0, float y0, float z0, float x1, float y1, float z1)
@@ -75,82 +70,109 @@ public class MachineBlockRenderer implements BlockEntityRenderer<AbstractMachine
     }
 
     @Override
-    public void render(AbstractMachineBlockEntity blockEntity, float partialTick, PoseStack poseStack,
-                       MultiBufferSource bufferSource, int packedLight, int packedOverlay)
+    public State createRenderState()
     {
-        Level level = blockEntity.getLevel();
-        BlockState state = blockEntity.getBlockState();
+        return new State();
+    }
 
-        if (level == null || state.isAir())
-            return;
+    @Override
+    public void extractRenderState(AbstractMachineBlockEntity blockEntity, State state, float partialTick, Vec3 cameraPosition, ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress)
+    {
+        BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTick, cameraPosition, breakProgress);
+        state.harvestable = false;
+        state.block = null;
+        state.above = null;
+
+        BlockState bs = blockEntity.getBlockState();
+
+        if (!(blockEntity.getLevel() instanceof ClientLevel level)) return;
+        if (bs.isAir()) return;
 
         BlockPos pos = blockEntity.getBlockPos();
 
-        if (state.getOptionalValue(AbstractMachineBlock.STATE).orElse(AbstractMachineBlock.State.IDLE).equals(AbstractMachineBlock.State.HARVESTABLE))
+        if (bs.getOptionalValue(AbstractMachineBlock.STATE).orElse(AbstractMachineBlock.State.IDLE).equals(AbstractMachineBlock.State.HARVESTABLE))
         {
             if (!ArtisanConfig.RENDER_HARVESTABLE_INDICATOR.get())
                 return;
 
-            float time = Minecraft.getInstance().gui.getGuiTicks() + partialTick + pos.getX() + pos.getZ();
-            Vec3 offset = state.getBlock() instanceof AbstractMachineBlock amb ? amb.getExclamationOffset(state) : Vec3.ZERO;
-
-            poseStack.pushPose();
-            poseStack.translate(0.5 + offset.x, 1.1 + offset.y + Mth.sin(time * 0.1f) * 0.05, 0.5 + offset.z);
-            poseStack.mulPose(Axis.YP.rotationDegrees(time * 2));
-            poseStack.scale(1 / 16f, 1 / 16f, 1 / 16f);
-
-            VertexConsumer vc = bufferSource.getBuffer(RenderType.debugQuads());
-            PoseStack.Pose pose = poseStack.last();
-            box(vc, pose, -1, 0, -1, 1, 2, 1);
-            box(vc, pose, -1, 3, -1, 1, 10, 1);
-
-            poseStack.popPose();
+            state.harvestable = true;
+            state.time = Minecraft.getInstance().gui.getGuiTicks() + partialTick + pos.getX() + pos.getZ();
+            state.offset = bs.getBlock() instanceof AbstractMachineBlock amb ? amb.getExclamationOffset(bs) : Vec3.ZERO;
             return;
         }
 
         if (!blockEntity.isWorking())
             return;
 
+        state.squish = squish(pos, partialTick, !blockEntity.upgrades.isEmpty());
+        state.block = movingBlock(level, pos, bs);
+
+        BlockState above = level.getBlockState(pos.above());
+        if (AbstractTallMachineBlock.isUpper(above))
+            state.above = movingBlock(level, pos.above(), above);
+    }
+
+    @Override
+    public void submit(State state, PoseStack poseStack, SubmitNodeCollector submitNodeCollector, CameraRenderState camera)
+    {
+        if (state.harvestable)
+        {
+            poseStack.pushPose();
+            poseStack.translate(0.5 + state.offset.x, 1.1 + state.offset.y + Mth.sin(state.time * 0.1f) * 0.05, 0.5 + state.offset.z);
+            poseStack.mulPose(Axis.YP.rotationDegrees(state.time * 2));
+            poseStack.scale(1 / 16f, 1 / 16f, 1 / 16f);
+
+            submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.debugQuads(), (pose, vc) ->
+            {
+                box(vc, pose, -1, 0, -1, 1, 2, 1);
+                box(vc, pose, -1, 3, -1, 1, 10, 1);
+            });
+
+            poseStack.popPose();
+            return;
+        }
+
+        if (state.block == null)
+            return;
+
         poseStack.pushPose();
 
         //very squishy machine
-        float[] a = squish(pos, partialTick, !blockEntity.upgrades.isEmpty());
+        float[] a = state.squish;
         poseStack.translate(0.5, a[2], 0.5);
         poseStack.scale(a[0], a[1], a[0]);
         poseStack.translate(-0.5, 0, -0.5);
 
-        tesselate(level, state, pos, state.getSeed(pos), poseStack, bufferSource);
+        submitNodeCollector.submitMovingBlock(poseStack, state.block);
 
-        BlockState above = level.getBlockState(pos.above());
-        if (AbstractTallMachineBlock.isUpper(above))
+        if (state.above != null)
         {
             poseStack.translate(0, 1, 0);
-            tesselate(level, above, pos.above(), state.getSeed(pos), poseStack, bufferSource);
+            submitNodeCollector.submitMovingBlock(poseStack, state.above);
         }
 
         poseStack.popPose();
     }
 
-    private void tesselate(Level level, BlockState state, BlockPos pos, long seed, PoseStack poseStack, MultiBufferSource bufferSource)
+    private static MovingBlockRenderState movingBlock(ClientLevel level, BlockPos pos, BlockState bs)
     {
-        RandomSource random = RandomSource.create(seed);
-        BakedModel model = blockRenderer.getBlockModel(state);
+        MovingBlockRenderState block = new MovingBlockRenderState();
+        block.randomSeedPos = pos;
+        block.blockPos = pos;
+        block.blockState = bs;
+        block.biome = level.getBiome(pos);
+        block.cardinalLighting = level.cardinalLighting();
+        block.lightEngine = level.getLightEngine();
+        return block;
+    }
 
-        for (RenderType renderType : model.getRenderTypes(state, random, ModelData.EMPTY))
-        {
-            blockRenderer.getModelRenderer().tesselateBlock(
-                    level,
-                    model,
-                    state,
-                    pos,
-                    poseStack,
-                    bufferSource.getBuffer(RenderTypeHelper.getMovingBlockRenderType(renderType)),
-                    false,
-                    random,
-                    seed,
-                    OverlayTexture.NO_OVERLAY,
-                    ModelData.EMPTY,
-                    renderType);
-        }
+    public static class State extends BlockEntityRenderState
+    {
+        public boolean harvestable;
+        public float time;
+        public Vec3 offset = Vec3.ZERO;
+        public float[] squish = new float[]{1, 1, 0};
+        public MovingBlockRenderState block;
+        public MovingBlockRenderState above;
     }
 }

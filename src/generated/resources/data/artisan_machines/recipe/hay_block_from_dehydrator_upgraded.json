@@ -13,33 +13,15 @@
     }
   ],
   "ingredients": [
-    {
-      "tag": "minecraft:villager_plantable_seeds"
-    },
-    {
-      "tag": "minecraft:villager_plantable_seeds"
-    },
-    {
-      "tag": "minecraft:villager_plantable_seeds"
-    },
-    {
-      "tag": "minecraft:villager_plantable_seeds"
-    },
-    {
-      "tag": "minecraft:villager_plantable_seeds"
-    },
-    {
-      "tag": "minecraft:villager_plantable_seeds"
-    },
-    {
-      "tag": "minecraft:villager_plantable_seeds"
-    },
-    {
-      "tag": "minecraft:villager_plantable_seeds"
-    },
-    {
-      "tag": "minecraft:villager_plantable_seeds"
-    }
+    "#minecraft:villager_plantable_seeds",
+    "#minecraft:villager_plantable_seeds",
+    "#minecraft:villager_plantable_seeds",
+    "#minecraft:villager_plantable_seeds",
+    "#minecraft:villager_plantable_seeds",
+    "#minecraft:villager_plantable_seeds",
+    "#minecraft:villager_plantable_seeds",
+    "#minecraft:villager_plantable_seeds",
+    "#minecraft:villager_plantable_seeds"
   ],
   "modifiers": [
     {
@@ -50,8 +32,6 @@
   "processing_hours": 8,
   "rank": 0,
   "required_upgrades": [
-    {
-      "item": "artisan_machines:cordycep"
-    }
+    "artisan_machines:cordycep"
   ]
 }

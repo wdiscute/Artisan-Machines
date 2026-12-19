@@ -5,6 +5,8 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.wdiscute.artisan.machines.AbstractMachineBlockEntity;
 import com.wdiscute.artisan.registry.ArtisanModifiers;
+import com.wdiscute.utils.MaybeStack;
+import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
@@ -56,15 +58,15 @@ public class TransmuteOutputModifier extends AbstractModifier
         List<Component> list = new ArrayList<>();
         for (TransmuteOutput t : transmutations)
         {
-            ItemStack[] stacks = t.original().getItems();
             Component from = Component.literal("?");
-            if (stacks.length > 0)
-                from = stacks[0].getHoverName();
+            Holder<Item> first = t.original().items().findFirst().orElse(null);
+            if (first != null)
+                from = Component.translatable(first.value().getDescriptionId());
 
             if (t.chance() < 1)
-                list.add(detail("transmute_chance", from, t.transmuted().getHoverName(), percent(t.chance())));
+                list.add(detail("transmute_chance", from, t.transmuted().toStack().getHoverName(), percent(t.chance())));
             else
-                list.add(detail("transmute", from, t.transmuted().getHoverName()));
+                list.add(detail("transmute", from, t.transmuted().toStack().getHoverName()));
         }
         return list;
     }
@@ -81,12 +83,12 @@ public class TransmuteOutputModifier extends AbstractModifier
         return ArtisanModifiers.TRANSMUTE_OUTPUT;
     }
 
-    public record TransmuteOutput(Ingredient original, ItemStack transmuted, float chance)
+    public record TransmuteOutput(Ingredient original, MaybeStack transmuted, float chance)
     {
         public static final Codec<TransmuteOutput> CODEC = RecordCodecBuilder.create(instance ->
                 instance.group(
                         Ingredient.CODEC.fieldOf("original").forGetter(TransmuteOutput::original),
-                        ItemStack.CODEC.fieldOf("transmuted").forGetter(TransmuteOutput::transmuted),
+                        MaybeStack.CODEC.fieldOf("transmuted").forGetter(TransmuteOutput::transmuted),
                         Codec.FLOAT.fieldOf("chance").forGetter(TransmuteOutput::chance)
                 ).apply(instance, TransmuteOutput::new));
 
@@ -101,7 +103,7 @@ public class TransmuteOutputModifier extends AbstractModifier
                 if(original.test(originalStack))
                 {
                     stacksToRemove.add(originalStack);
-                    results.add(transmuted);
+                    results.add(transmuted.toStack());
                 }
             }
 
