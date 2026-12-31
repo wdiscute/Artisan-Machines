@@ -31,6 +31,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
@@ -46,6 +47,28 @@ import java.util.List;
 public class ArtisanClientEvents
 {
     static BlockPos mirroredCrack = null;
+    static boolean bobEnabled = true;
+
+    @SubscribeEvent
+    public static void onConfigLoad(ModConfigEvent.Loading event)
+    {
+        if (event.getConfig().getSpec() != ArtisanConfig.SPEC) return;
+
+        bobEnabled = ArtisanConfig.BOB_ENABLED.get();
+    }
+
+    @SubscribeEvent
+    public static void onConfigReload(ModConfigEvent.Reloading event)
+    {
+        if (event.getConfig().getSpec() != ArtisanConfig.SPEC) return;
+        if (bobEnabled == ArtisanConfig.BOB_ENABLED.get()) return;
+
+        bobEnabled = ArtisanConfig.BOB_ENABLED.get();
+
+        //rebuild chunks to add or remove the machine models
+        Minecraft mc = Minecraft.getInstance();
+        mc.execute(() -> mc.levelRenderer.allChanged());
+    }
 
     @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event)
@@ -127,11 +150,12 @@ public class ArtisanClientEvents
             return;
 
         boolean tall = be.getBlockState().getBlock() instanceof AbstractTallMachineBlock;
-        if (!be.isWorking() && !tall)
+        boolean bobbing = be.isWorking() && ArtisanConfig.BOB_ENABLED.get();
+        if (!bobbing && !tall)
             return;
 
         float partial = mc.getDeltaTracker().getGameTimeDeltaPartialTick(false);
-        float[] a = be.isWorking() ? MachineBlockRenderer.squish(pos, partial, !be.upgrades.isEmpty()) : new float[]{1, 1, 0};
+        float[] a = bobbing ? MachineBlockRenderer.squish(pos, partial, !be.upgrades.isEmpty()) : new float[]{1, 1, 0};
         float sxz = a[0], sy = a[1], hop = a[2];
 
         CollisionContext ctx = event.getCollisionContext();

@@ -11,7 +11,8 @@ modId="artisan_machines"
 version="${mod_version}"
 displayName="${mod_name}"
 displayURL="https://cloudywd.dev/mods/artisan-machines/"
-logoFile = "icon.png"
+bannerFile="banner.png"
+iconFile="icon.png"
 authors="${mod_authors}"
 description='''Artisan Machines straight out of your favorite farming-dating simulator'''
 

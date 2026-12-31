@@ -68,6 +68,9 @@ public class TapperBlock extends AbstractMachineBlock
     {
         super.setPlacedBy(level, pos, state, placer, stack);
 
+        //copied with ctrl + pick block
+        if (!state.getValue(STATE).equals(State.IDLE)) return;
+
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof TapperBlockEntity tbe)
             tbe.startTapping();
     }

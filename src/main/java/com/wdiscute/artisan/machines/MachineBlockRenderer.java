@@ -104,6 +104,9 @@ public class MachineBlockRenderer implements BlockEntityRenderer<AbstractMachine
         if (!blockEntity.isWorking())
             return;
 
+        if (!ArtisanConfig.BOB_ENABLED.get())
+            return;
+
         state.squish = squish(pos, partialTick, !blockEntity.upgrades.isEmpty());
         state.block = movingBlock(level, pos, bs);
 

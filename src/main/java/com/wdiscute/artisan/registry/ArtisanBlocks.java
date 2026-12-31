@@ -43,7 +43,7 @@ public interface ArtisanBlocks
     private static <T extends Block> DeferredBlock<T> register(String name, Function<BlockBehaviour.Properties, ? extends T> block)
     {
         DeferredBlock<T> toReturn = BLOCKS.registerBlock(name, block);
-        ArtisanItems.ITEMS.registerItem(name, o -> new BlockItem(toReturn.get(), o));
+        ArtisanItems.ITEMS.registerItem(name, o -> new BlockItem(toReturn.get(), o.useBlockDescriptionPrefix()));
         return toReturn;
     }
 
