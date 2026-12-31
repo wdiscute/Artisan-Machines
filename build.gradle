@@ -45,10 +45,10 @@ repositories
 
 dependencies {
     //fancy tab sections
-    jarJar(implementation("maven.modrinth:fancytabsections:6.2-NEOFORGE-26.1.2"))
+    jarJar(implementation("maven.modrinth:fancytabsections:7.0-NEOFORGE-26.1.2"))
 
     //wdutils
-    jarJar(implementation("com.wdiscute:wdUtils:3.5-NEOFORGE-26.1.2"))
+    jarJar(implementation("com.wdiscute:wdUtils:3.7-NEOFORGE-26.1.2"))
 
     //quality foods compat
     compileOnly("maven.modrinth:quality-food:tlG2iyXH")
