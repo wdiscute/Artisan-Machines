@@ -7,6 +7,7 @@ import com.wdiscute.utils.Utils;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -54,5 +55,14 @@ public class Artisan
         modContainer.registerConfig(ModConfig.Type.CLIENT, ArtisanConfig.SPEC);
         modContainer.registerConfig(ModConfig.Type.SYNCED, ArtisanConfig.SPEC_SERVER);
         Utils.registerConfigScreen(0xFFff9a8f);
+    }
+
+    @Mod(value = Artisan.MOD_ID, dist = Dist.CLIENT)
+    public static class Client
+    {
+        public Client(IEventBus modEventBus)
+        {
+            ArtisanClientEvents.register(modEventBus);
+        }
     }
 }

@@ -154,7 +154,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
                 ),
                 AncientCaskRecipe::new,
                 48,
-                List.of(Ingredient.of(ArtisanItems.INSERTER)),
+                List.of(Ingredient.of(ArtisanItems.INSERTER.get())),
                 Ingredient.of(Items.SWEET_BERRIES)
         )
                 .group("ancient_cask")
@@ -278,7 +278,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
                 ),
                 DehydratorRecipe::new,
                 8,
-                List.of(Ingredient.of(ArtisanItems.CORDYCEP)),
+                List.of(Ingredient.of(ArtisanItems.CORDYCEP.get())),
                 tag(ItemTags.VILLAGER_PLANTABLE_SEEDS),
                 tag(ItemTags.VILLAGER_PLANTABLE_SEEDS),
                 tag(ItemTags.VILLAGER_PLANTABLE_SEEDS),
@@ -336,7 +336,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
                 new MaybeStack(Items.SEA_PICKLE),
                 PreservesJarRecipe::new,
                 2,
-                List.of(Ingredient.of(ArtisanItems.STONE_HAND)),
+                List.of(Ingredient.of(ArtisanItems.STONE_HAND.get())),
                 Ingredient.of(Items.CACTUS),
                 Ingredient.of(Items.CACTUS)
         )

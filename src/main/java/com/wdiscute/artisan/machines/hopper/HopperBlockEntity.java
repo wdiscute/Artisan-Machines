@@ -12,6 +12,7 @@ import com.wdiscute.utils.ValueHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -266,6 +267,12 @@ public class HopperBlockEntity extends BlockEntity implements TickableBlockEntit
     public @Nullable AbstractContainerMenu createMenu(int i, Inventory inventory, Player player)
     {
         return new HopperMenu(i, inventory, this);
+    }
+
+    @Override
+    public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer)
+    {
+        buffer.writeBlockPos(getBlockPos());
     }
 
     public void refreshModifiers(ServerLevel level)

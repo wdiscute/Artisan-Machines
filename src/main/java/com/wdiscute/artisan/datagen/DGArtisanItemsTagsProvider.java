@@ -1,6 +1,5 @@
 package com.wdiscute.artisan.datagen;
 
-import com.wdiscute.artisan.Artisan;
 import com.wdiscute.artisan.ArtisanTags;
 import com.wdiscute.artisan.machines.AbstractMachineBlock;
 import com.wdiscute.artisan.registry.ArtisanBlocks;
@@ -18,7 +17,7 @@ public class DGArtisanItemsTagsProvider extends ItemTagsProvider
 {
     public DGArtisanItemsTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider)
     {
-        super(output, lookupProvider, Artisan.MOD_ID);
+        super(output, lookupProvider);
     }
 
     @Override

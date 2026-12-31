@@ -11,7 +11,6 @@ import com.wdiscute.utils.MaybeStack;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -103,7 +102,7 @@ public class QualityModifier extends AbstractModifier
             if (modify)
                 newLevel += modifier;
 
-            newLevel = Mth.clamp(newLevel, min, max);
+            newLevel = Math.min(Math.max(newLevel, min), max);
 
             //raise only goes up, lower only goes down
             if (mode == Mode.RAISE && newLevel <= current) continue;

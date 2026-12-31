@@ -21,9 +21,9 @@ public class HopperScreen extends AbstractContainerScreen<HopperMenu>
     }
 
     @Override
-    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick)
+    public void extractBackground(GuiGraphicsExtractor g)
     {
-        super.extractBackground(g, mouseX, mouseY, partialTick);
+        super.extractBackground(g);
 
         int x = (width - imageWidth) / 2;
         int y = (height - imageHeight) / 2;

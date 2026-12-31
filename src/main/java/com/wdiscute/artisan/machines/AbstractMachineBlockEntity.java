@@ -12,14 +12,13 @@ import com.wdiscute.artisan.upgrades.MachineUpgrade;
 import com.wdiscute.utils.MaybeStack;
 import com.wdiscute.utils.ValueHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.RecipeType;
@@ -239,7 +238,7 @@ public abstract class AbstractMachineBlockEntity extends BlockEntity
 
         //1 just started, 14 about to finish
         int hoursDone = totalHours - hoursRemaining;
-        return Mth.clamp(1 + hoursDone * 13 / (totalHours - 1), 1, 14);
+        return Math.clamp(1 + hoursDone * 13 / (totalHours - 1), 1, 14);
     }
 
     public void sync()
@@ -383,7 +382,7 @@ public abstract class AbstractMachineBlockEntity extends BlockEntity
     }
 
     @Override
-    public CompoundTag getUpdateTag(HolderLookup.Provider registries)
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries)
     {
         return saveWithoutMetadata(registries);
     }

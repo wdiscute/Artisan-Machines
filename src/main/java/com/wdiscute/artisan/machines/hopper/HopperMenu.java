@@ -27,11 +27,11 @@ public class HopperMenu extends AbstractContainerMenu
 
         for (int y = 0; y < 3; y++)
             for (int x = 0; x < 3; x++)
-                addSlot(new ResourceHandlerSlot(hbe.input, hbe.input::set, x + y * 3, 8 + x * 18, 17 + y * 18));
+                addSlot(new ResourceHandlerSlot(hbe.input, hbe.input::set, x + y * 3, 8 + x * 18, 17 + y * 18, Slot.Section.INPUT));
 
         for (int y = 0; y < 3; y++)
             for (int x = 0; x < 3; x++)
-                addSlot(new ResourceHandlerSlot(hbe.inventory, hbe.inventory::set, x + y * 3, 116 + x * 18, 17 + y * 18)
+                addSlot(new ResourceHandlerSlot(hbe.inventory, hbe.inventory::set, x + y * 3, 116 + x * 18, 17 + y * 18, Slot.Section.RESULT)
                 {
                     @Override
                     public boolean mayPlace(ItemStack stack)
@@ -40,14 +40,14 @@ public class HopperMenu extends AbstractContainerMenu
                     }
                 });
 
-        addSlot(new ResourceHandlerSlot(hbe.fuel, hbe.fuel::set, 0, 80, 53));
+        addSlot(new ResourceHandlerSlot(hbe.fuel, hbe.fuel::set, 0, 80, 53, Slot.Section.FUEL));
 
         for (int y = 0; y < 3; y++)
             for (int x = 0; x < 9; x++)
-                addSlot(new Slot(inv, x + y * 9 + 9, 8 + x * 18, 84 + y * 18));
+                addSlot(new Slot(inv, x + y * 9 + 9, 8 + x * 18, 84 + y * 18, Slot.Section.INVENTORY));
 
         for (int x = 0; x < 9; x++)
-            addSlot(new Slot(inv, x, 8 + x * 18, 142));
+            addSlot(new Slot(inv, x, 8 + x * 18, 142, Slot.Section.HOTBAR));
 
         addDataSlot(new DataSlot()
         {

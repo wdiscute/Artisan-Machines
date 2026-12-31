@@ -1,6 +1,5 @@
 package com.wdiscute.artisan.datagen;
 
-import com.wdiscute.artisan.Artisan;
 import com.wdiscute.artisan.ArtisanTags;
 import com.wdiscute.artisan.machines.AbstractMachineBlock;
 import com.wdiscute.artisan.registry.ArtisanBlocks;
@@ -8,7 +7,7 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.neoforged.neoforge.common.data.BlockTagsProvider;
 import net.neoforged.neoforge.registries.DeferredHolder;
 
@@ -19,7 +18,7 @@ public class DGArtisanBlocksTagsProvider extends BlockTagsProvider
     public DGArtisanBlocksTagsProvider(PackOutput output,
                                        CompletableFuture<HolderLookup.Provider> lookupProvider)
     {
-        super(output, lookupProvider, Artisan.MOD_ID);
+        super(output, lookupProvider);
     }
 
     @Override
@@ -30,6 +29,6 @@ public class DGArtisanBlocksTagsProvider extends BlockTagsProvider
                 tag(ArtisanTags.MACHINES_BLOCKS).add(entry.key());
 
         for (DeferredHolder<Block, ? extends Block> entry : ArtisanBlocks.BLOCKS.getEntries())
-            tag(entry.value().defaultBlockState().getSoundType() == SoundType.WOOD ? BlockTags.MINEABLE_WITH_AXE : BlockTags.MINEABLE_WITH_PICKAXE).add(entry.key());
+            tag(entry.value().defaultBlockState().getSounds().get() == BlockSoundSets.WOOD ? BlockTags.MINEABLE_WITH_AXE : BlockTags.MINEABLE_WITH_PICKAXE).add(entry.key());
     }
 }

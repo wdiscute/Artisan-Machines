@@ -45,10 +45,10 @@ repositories
 
 dependencies {
     //fancy tab sections
-    jarJar(implementation("maven.modrinth:fancytabsections:7.0-NEOFORGE-26.3"))
+    jarJar(implementation("maven.modrinth:fancytabsections:7.0-NEOFORGE-26.4.1"))
 
     //wdutils
-    jarJar(implementation("com.wdiscute:wdUtils:4.3-NEOFORGE-26.3"))
+    jarJar(implementation("com.wdiscute:wdUtils:4.3-NEOFORGE-26.4.1"))
 
     //quality foods compat
     compileOnly("maven.modrinth:quality-food:tlG2iyXH")
@@ -67,8 +67,8 @@ dependencies {
     runtimeOnly "maven.modrinth:jade:${jade_version}"
 
     //shaders + sodium
-    implementation "maven.modrinth:AANobbMI:oDyChBjA"
-    implementation "maven.modrinth:YL57xq9U:FXnlSFOS"
+    implementation "maven.modrinth:AANobbMI:dlZOrj9H"
+    implementation "maven.modrinth:YL57xq9U:dTgx1HLS"
 }
 
 publishing {

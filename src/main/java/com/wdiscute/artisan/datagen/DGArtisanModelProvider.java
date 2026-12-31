@@ -38,7 +38,7 @@ public class DGArtisanModelProvider extends ModelProvider
 
     public DGArtisanModelProvider(PackOutput output, ResourceManager resources)
     {
-        super(output, Artisan.MOD_ID);
+        super(output);
         this.resources = resources;
     }
 

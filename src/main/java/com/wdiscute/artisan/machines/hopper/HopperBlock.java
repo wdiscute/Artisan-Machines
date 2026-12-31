@@ -49,7 +49,7 @@ public class HopperBlock extends Block implements EntityBlock
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult)
     {
         if (!level.isClientSide() && level.getBlockEntity(pos) instanceof HopperBlockEntity hbe)
-            player.openMenu(hbe, pos);
+            player.openMenu(hbe);
 
         return InteractionResult.SUCCESS;
     }
