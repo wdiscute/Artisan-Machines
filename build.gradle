@@ -51,14 +51,14 @@ repositories
 
 dependencies {
     //NeoBackports
-    jarJar(modImplementation("net.nikdo53:NeoBackports:1.4.3"))
-    interfaceInjectionData("net.nikdo53:NeoBackports:1.4.3")
+    jarJar(modImplementation("net.nikdo53:NeoBackports:1.5.0"))
+    interfaceInjectionData("net.nikdo53:NeoBackports:1.5.0")
 
     //fancy tab sections
-    jarJar(modImplementation("maven.modrinth:fancytabsections:6.3-FORGE-1.20.1"))
+    jarJar(modImplementation("maven.modrinth:fancytabsections:7.0-FORGE-1.20.1"))
 
     //wdutils
-    jarJar(modImplementation("com.wdiscute:wdUtils:3.5-FORGE-1.20.1"))
+    jarJar(modImplementation("com.wdiscute:wdUtils:4.3-FORGE-1.20.1"))
 
     //quality foods compat
     modCompileOnly("maven.modrinth:quality-food:co59aDRX")

@@ -1,23 +1,29 @@
 package com.wdiscute.artisan;
 
+import com.wdiscute.utils.ConfigOptIn;
 import net.minecraftforge.common.ForgeConfigSpec;
 
 public interface ArtisanConfig
 {
     ForgeConfigSpec.Builder BUILDER_CLIENT = new ForgeConfigSpec.Builder();
 
-    ForgeConfigSpec.DoubleValue BOB_AMOUNT = BUILDER_CLIENT
+    ForgeConfigSpec.BooleanValue BOB_ENABLED = BUILDER_CLIENT
             .comment("How machines look in the world")
             .translation("artisan_machines.configuration.rendering")
             .push("rendering")
+            .comment("Makes machines bob whilst working, turning it off improves performance")
+            .translation("artisan_machines.configuration.bob_enabled")
+            .define("bob_enabled", true);
+
+    ForgeConfigSpec.DoubleValue BOB_AMOUNT = ConfigOptIn.requires(BUILDER_CLIENT
             .comment("Controls much machines bob whilst working")
             .translation("artisan_machines.configuration.bob")
-            .defineInRange("bob", 0.4d, 0d, 10d);
+            .defineInRange("bob", 0.4d, 0d, 10d), BOB_ENABLED);
 
-    ForgeConfigSpec.DoubleValue BOB_AMOUNT_UPGRADED = BUILDER_CLIENT
+    ForgeConfigSpec.DoubleValue BOB_AMOUNT_UPGRADED = ConfigOptIn.requires(BUILDER_CLIENT
             .comment("Controls much upgraded machines bob whilst working")
             .translation("artisan_machines.configuration.bob_upgrade")
-            .defineInRange("bob_upgrade", 0.4d, 0d, 10d);
+            .defineInRange("bob_upgrade", 0.4d, 0d, 10d), BOB_ENABLED);
 
     ForgeConfigSpec.BooleanValue RENDER_HARVESTABLE_INDICATOR = BUILDER_CLIENT
             .comment("Renders an exclamation mark above harvestable machines")

@@ -31,6 +31,7 @@ import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterClientTooltipComponentFactoriesEvent;
 import net.nikdo53.neobackports.event.RegisterMenuScreensEvent;
@@ -44,6 +45,7 @@ import java.util.List;
 public class ArtisanClientEvents
 {
     static BlockPos mirroredCrack = null;
+    static boolean bobEnabled = true;
 
     @SubscribeEvent
     public static void onClientTick(TickEvent.ClientTickEvent event)
@@ -122,11 +124,12 @@ public class ArtisanClientEvents
             return;
 
         boolean tall = be.getBlockState().getBlock() instanceof AbstractTallMachineBlock;
-        if (!be.isWorking() && !tall)
+        boolean bobbing = be.isWorking() && ArtisanConfig.BOB_ENABLED.get();
+        if (!bobbing && !tall)
             return;
 
         float partial = event.getPartialTick();
-        float[] a = be.isWorking() ? MachineBlockRenderer.squish(pos, partial, !be.upgrades.isEmpty()) : new float[]{1, 1, 0};
+        float[] a = bobbing ? MachineBlockRenderer.squish(pos, partial, !be.upgrades.isEmpty()) : new float[]{1, 1, 0};
         float sxz = a[0], sy = a[1], hop = a[2];
 
         Vec3 cam = event.getCamera().getPosition();
@@ -169,6 +172,27 @@ public class ArtisanClientEvents
     @Mod.EventBusSubscriber(modid = Artisan.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
     public static class ModEvents
     {
+        @SubscribeEvent
+        public static void onConfigLoad(ModConfigEvent.Loading event)
+        {
+            if (event.getConfig().getSpec() != ArtisanConfig.SPEC) return;
+
+            bobEnabled = ArtisanConfig.BOB_ENABLED.get();
+        }
+
+        @SubscribeEvent
+        public static void onConfigReload(ModConfigEvent.Reloading event)
+        {
+            if (event.getConfig().getSpec() != ArtisanConfig.SPEC) return;
+            if (bobEnabled == ArtisanConfig.BOB_ENABLED.get()) return;
+
+            bobEnabled = ArtisanConfig.BOB_ENABLED.get();
+
+            //rebuild chunks to add or remove the machine models
+            Minecraft mc = Minecraft.getInstance();
+            mc.execute(() -> mc.levelRenderer.allChanged());
+        }
+
         @SubscribeEvent
         public static void registerBER(EntityRenderersEvent.RegisterRenderers event)
         {

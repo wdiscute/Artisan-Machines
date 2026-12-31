@@ -1,13 +1,16 @@
 package com.wdiscute.artisan.machines;
 
+import com.wdiscute.artisan.ArtisanConfig;
 import com.wdiscute.artisan.event.MachineEvent;
 import com.wdiscute.artisan.modifiers.AbstractModifier;
 import com.wdiscute.artisan.registry.ArtisanDataMaps;
 import com.wdiscute.artisan.upgrades.MachineSettings;
 import com.wdiscute.artisan.upgrades.MachineUpgrade;
 import com.wdiscute.utils.MaybeStack;
+import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.server.level.ServerLevel;
@@ -16,11 +19,14 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
@@ -35,6 +41,7 @@ import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.MinecraftForge;
 import org.jetbrains.annotations.Nullable;
@@ -326,6 +333,38 @@ public abstract class AbstractMachineBlock extends BaseEntityBlock
         return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
     }
 
+    //ctrl + pick block in creative
+    static boolean isCopyingData(Player player)
+    {
+        return player.level().isClientSide && player.isCreative() && Screen.hasControlDown();
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(BlockState state, HitResult target, BlockGetter level, BlockPos pos, Player player)
+    {
+        ItemStack stack = super.getCloneItemStack(state, target, level, pos, player);
+
+        if (isCopyingData(player))
+        {
+            CompoundTag tag = new CompoundTag();
+            tag.putString(STATE.getName(), state.getValue(STATE).getSerializedName());
+            tag.putString(UPGRADED.getName(), state.getValue(UPGRADED).toString());
+            stack.addTagElement(BlockItem.BLOCK_STATE_TAG, tag);
+        }
+
+        return stack;
+    }
+
+    @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack)
+    {
+        super.setPlacedBy(level, pos, state, placer, stack);
+
+        //continue a copied machine from the current hour
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof AbstractMachineBlockEntity adbe && !state.getValue(STATE).equals(State.IDLE))
+            adbe.lastTickHour = level.getDayTime() / 1000;
+    }
+
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder)
     {
@@ -338,7 +377,15 @@ public abstract class AbstractMachineBlock extends BaseEntityBlock
     @Override
     public RenderShape getRenderShape(BlockState state)
     {
-        if (state.getOptionalValue(STATE).orElse(State.IDLE).equals(State.WORKING))
+        if (!state.getOptionalValue(STATE).orElse(State.IDLE).equals(State.WORKING))
+            return RenderShape.MODEL;
+
+        //dedicated server
+        if (!ArtisanConfig.SPEC.isLoaded())
+            return RenderShape.INVISIBLE;
+
+        //regular block model when bob is off
+        if (ArtisanConfig.BOB_ENABLED.get())
             return RenderShape.INVISIBLE;
         else
             return RenderShape.MODEL;
