@@ -71,7 +71,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
 
         //loom
         ArtisanRecipeBuilder loomRecipe = new ArtisanRecipeBuilder(
-                new MaybeStack(Items.WHITE_WOOL, 4),
+                new MaybeStack(Items.WOOL.white(), 4),
                 LoomRecipe::new,
                 8,
                 Ingredient.of(Items.STRING),
@@ -90,7 +90,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
 
         //cheese press
         ArtisanRecipeBuilder cheesePress = new ArtisanRecipeBuilder(
-                new MaybeStack(Items.YELLOW_WOOL),
+                new MaybeStack(Items.WOOL.yellow()),
                 CheesePressRecipe::new,
                 8,
                 Ingredient.of(Items.MILK_BUCKET)

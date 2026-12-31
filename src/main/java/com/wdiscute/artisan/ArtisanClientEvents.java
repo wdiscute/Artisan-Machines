@@ -1,7 +1,5 @@
 package com.wdiscute.artisan;
 
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.wdiscute.artisan.machines.AbstractMachineBlockEntity;
 import com.wdiscute.artisan.machines.AbstractTallMachineBlock;
 import com.wdiscute.artisan.machines.hopper.HopperScreen;
@@ -18,7 +16,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.Level;
@@ -67,7 +65,7 @@ public class ArtisanClientEvents
 
         //rebuild chunks to add or remove the machine models
         Minecraft mc = Minecraft.getInstance();
-        mc.execute(() -> mc.levelRenderer.allChanged());
+        mc.execute(() -> mc.levelExtractor.allChanged());
     }
 
     @SubscribeEvent
@@ -166,37 +164,18 @@ public class ArtisanClientEvents
             blockShape = Shapes.or(blockShape, above.getShape(level, pos.above(), ctx).move(0, 1, 0));
 
         VoxelShape shape = blockShape;
-        float width = mc.gameRenderer.getGameRenderState().windowRenderState.appropriateLineWidth;
+        float width = mc.gameRenderer.gameRenderState().windowRenderState.appropriateLineWidth;
 
-        event.addCustomRenderer((state, buffer, poseStack, translucentPass, levelRenderState) ->
+        event.addCustomRenderer((state, submitNodeCollector, poseStack, levelRenderState) ->
         {
-            if (state.isTranslucent() != translucentPass) return true;
-
             Vec3 cam = levelRenderState.cameraRenderState.pos;
-            VertexConsumer consumer = buffer.getBuffer(RenderTypes.lines());
 
-            double ox = pos.getX() - cam.x;
-            double oy = pos.getY() - cam.y;
-            double oz = pos.getZ() - cam.z;
-            PoseStack.Pose pose = poseStack.last();
-
-            shape.forAllEdges((x1, y1, z1, x2, y2, z2) ->
-            {
-                float ax = (float) (0.5 + (x1 - 0.5) * sxz + ox);
-                float ay = (float) (y1 * sy + hop + oy);
-                float az = (float) (0.5 + (z1 - 0.5) * sxz + oz);
-                float bx = (float) (0.5 + (x2 - 0.5) * sxz + ox);
-                float by = (float) (y2 * sy + hop + oy);
-                float bz = (float) (0.5 + (z2 - 0.5) * sxz + oz);
-
-                float dx = bx - ax, dy = by - ay, dz = bz - az;
-                float len = Mth.sqrt(dx * dx + dy * dy + dz * dz);
-                if (len == 0f) return;
-                dx /= len; dy /= len; dz /= len;
-
-                consumer.addVertex(pose, ax, ay, az).setColor(0f, 0f, 0f, 0.4f).setNormal(pose, dx, dy, dz).setLineWidth(width);
-                consumer.addVertex(pose, bx, by, bz).setColor(0f, 0f, 0f, 0.4f).setNormal(pose, dx, dy, dz).setLineWidth(width);
-            });
+            poseStack.pushPose();
+            poseStack.translate(pos.getX() + 0.5 - cam.x, pos.getY() + hop - cam.y, pos.getZ() + 0.5 - cam.z);
+            poseStack.scale(sxz, sy, sxz);
+            poseStack.translate(-0.5, 0, -0.5);
+            submitNodeCollector.submitShapeOutline(poseStack, shape, RenderTypes.lines(), ARGB.black(102), width, state.isTranslucent());
+            poseStack.popPose();
 
             return true;
         });

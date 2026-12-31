@@ -54,7 +54,7 @@ public class MachineBlockRenderer implements BlockEntityRenderer<AbstractMachine
     public static float[] squish(BlockPos pos, float partialTick, boolean upgraded)
     {
         double intensity = upgraded ? ArtisanConfig.BOB_AMOUNT_UPGRADED.get() : ArtisanConfig.BOB_AMOUNT.get();
-        double angle = ((Minecraft.getInstance().gui.getGuiTicks() + (double) partialTick) + pos.getX() + pos.getZ()) * 0.3;
+        double angle = ((Minecraft.getInstance().gui.hud.getGuiTicks() + (double) partialTick) + pos.getX() + pos.getZ()) * 0.3;
         float s = Mth.sin((float) (angle % (Math.PI * 2)));
         float sy = (float) (1f + s * 0.1f * intensity);
         float sxz = 1f / Mth.sqrt(sy);
@@ -96,7 +96,7 @@ public class MachineBlockRenderer implements BlockEntityRenderer<AbstractMachine
                 return;
 
             state.harvestable = true;
-            state.time = Minecraft.getInstance().gui.getGuiTicks() + partialTick + pos.getX() + pos.getZ();
+            state.time = Minecraft.getInstance().gui.hud.getGuiTicks() + partialTick + pos.getX() + pos.getZ();
             state.offset = bs.getBlock() instanceof AbstractMachineBlock amb ? amb.getExclamationOffset(bs) : Vec3.ZERO;
             return;
         }
@@ -146,12 +146,12 @@ public class MachineBlockRenderer implements BlockEntityRenderer<AbstractMachine
         poseStack.scale(a[0], a[1], a[0]);
         poseStack.translate(-0.5, 0, -0.5);
 
-        submitNodeCollector.submitMovingBlock(poseStack, state.block);
+        submitNodeCollector.submitMovingBlock(poseStack, state.block, 0);
 
         if (state.above != null)
         {
             poseStack.translate(0, 1, 0);
-            submitNodeCollector.submitMovingBlock(poseStack, state.above);
+            submitNodeCollector.submitMovingBlock(poseStack, state.above, 0);
         }
 
         poseStack.popPose();

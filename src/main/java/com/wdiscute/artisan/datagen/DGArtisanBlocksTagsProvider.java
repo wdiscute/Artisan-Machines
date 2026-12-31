@@ -27,9 +27,9 @@ public class DGArtisanBlocksTagsProvider extends BlockTagsProvider
     {
         for (DeferredHolder<Block, ? extends Block> entry : ArtisanBlocks.BLOCKS.getEntries())
             if (entry.value() instanceof AbstractMachineBlock)
-                tag(ArtisanTags.MACHINES_BLOCKS).add(entry.value());
+                tag(ArtisanTags.MACHINES_BLOCKS).add(entry.getKey());
 
         for (DeferredHolder<Block, ? extends Block> entry : ArtisanBlocks.BLOCKS.getEntries())
-            tag(entry.value().defaultBlockState().getSoundType() == SoundType.WOOD ? BlockTags.MINEABLE_WITH_AXE : BlockTags.MINEABLE_WITH_PICKAXE).add(entry.value());
+            tag(entry.value().defaultBlockState().getSoundType() == SoundType.WOOD ? BlockTags.MINEABLE_WITH_AXE : BlockTags.MINEABLE_WITH_PICKAXE).add(entry.getKey());
     }
 }

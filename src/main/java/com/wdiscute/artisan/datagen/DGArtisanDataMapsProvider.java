@@ -56,7 +56,7 @@ public class DGArtisanDataMapsProvider extends DataMapProvider
                         ArtisanBlockEntities.CHEESE_PRESS.get(),
                         new TransmuteOutputModifier(
                                 new TransmuteOutputModifier.TransmuteOutput(
-                                        Ingredient.of(Items.YELLOW_WOOL), new MaybeStack(Items.YELLOW_GLAZED_TERRACOTTA), 1f
+                                        Ingredient.of(Items.WOOL.yellow()), new MaybeStack(Items.GLAZED_TERRACOTTA.yellow()), 1f
                                 )
                         )
                 ), false);
@@ -121,7 +121,7 @@ public class DGArtisanDataMapsProvider extends DataMapProvider
                 false);
 
         //Enkephalin - Mayonnaise Machine
-        MaybeStack mayo = new MaybeStack(BuiltInRegistries.ITEM.getKey(Items.WHITE_CARPET), 1, DataComponentPatch.builder()
+        MaybeStack mayo = new MaybeStack(BuiltInRegistries.ITEM.getKey(Items.CARPET.white()), 1, DataComponentPatch.builder()
                 .set(DataComponents.CUSTOM_NAME, Component.literal("Supreme Mayo"))
                 .build());
         itemUpgrades.add(ArtisanItems.ENKEPHALIN,

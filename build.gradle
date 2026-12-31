@@ -1,7 +1,7 @@
 plugins {
     id 'java-library'
     id 'maven-publish'
-    id 'net.neoforged.moddev' version '2.0.142'
+    id 'net.neoforged.moddev' version '2.0.152'
     id 'idea'
 }
 
@@ -45,14 +45,14 @@ repositories
 
 dependencies {
     //fancy tab sections
-    jarJar(implementation("maven.modrinth:fancytabsections:7.0-NEOFORGE-26.1.2"))
+    jarJar(implementation("maven.modrinth:fancytabsections:7.0-NEOFORGE-26.2"))
 
     //wdutils
-    jarJar(implementation("com.wdiscute:wdUtils:4.3-NEOFORGE-26.1.2"))
+    jarJar(implementation("com.wdiscute:wdUtils:4.3-NEOFORGE-26.2"))
 
     //quality foods compat
     compileOnly("maven.modrinth:quality-food:tlG2iyXH")
-    runtimeOnly("maven.modrinth:quality-food:tlG2iyXH")
+    //runtimeOnly("maven.modrinth:quality-food:tlG2iyXH")
 
     //EMI
     //compileOnly "dev.emi:emi-neoforge:${emi_version}:api"
@@ -67,8 +67,8 @@ dependencies {
     runtimeOnly "maven.modrinth:jade:${jade_version}"
 
     //shaders + sodium
-    implementation "maven.modrinth:AANobbMI:UETw0GTI"
-    implementation "maven.modrinth:YL57xq9U:BO8hxvMR"
+    implementation "maven.modrinth:AANobbMI:DmnNKsfS"
+    implementation "maven.modrinth:YL57xq9U:k55HdONq"
 }
 
 publishing {
