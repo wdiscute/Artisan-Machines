@@ -115,7 +115,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
                 .unlockedBy("has_grapes", has(Items.SWEET_BERRIES));
         wineKeg.setModifiers(
                 //rename the output
-                new SetComponentsModifier(DataComponentPatch.builder().set(DataComponents.ITEM_NAME, Component.literal("Berry Wine")).build(), 1, Optional.empty()),
+                new SetComponentsModifier(DataComponentPatch.builder().set(DataComponents.ITEM_NAME, Component.translatableWithFallback("item.artisan_machines.berry_wine", "Berry Wine")).build(), 1, Optional.empty()),
                 //rare vintage
                 new ConditionalModifier(new MachineCondition.Builder().chance(0.1f).build(), false,
                         List.of(new SetComponentsModifier(DataComponentPatch.builder()
@@ -326,7 +326,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
 
         //mayonnaise machine
         MaybeStack mayo = new MaybeStack(BuiltInRegistries.ITEM.getKey(Items.MILK_BUCKET), 1, DataComponentPatch.builder()
-                .set(DataComponents.ITEM_NAME, Component.literal("Mayo (for real)"))
+                .set(DataComponents.ITEM_NAME, Component.translatableWithFallback("item.artisan_machines.mayo_for_real", "Mayo (for real)"))
                 .build());
         ArtisanRecipeBuilder mayoRecipe = new ArtisanRecipeBuilder(
                 mayo,
@@ -437,7 +437,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
 
         //oil maker
         MaybeStack oil = new MaybeStack(BuiltInRegistries.ITEM.getKey(Items.HONEY_BOTTLE), 1, DataComponentPatch.builder()
-                .set(DataComponents.ITEM_NAME, Component.literal("Sunflower Oil"))
+                .set(DataComponents.ITEM_NAME, Component.translatableWithFallback("item.artisan_machines.sunflower_oil", "Sunflower Oil"))
                 .build());
         ArtisanRecipeBuilder oilMaker = new ArtisanRecipeBuilder(
                 oil,
@@ -455,7 +455,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
 
         //espresso machine
         MaybeStack espresso = new MaybeStack(BuiltInRegistries.ITEM.getKey(Items.HONEY_BOTTLE), 1, DataComponentPatch.builder()
-                .set(DataComponents.ITEM_NAME, Component.literal("Espresso"))
+                .set(DataComponents.ITEM_NAME, Component.translatableWithFallback("item.artisan_machines.espresso", "Espresso"))
                 .build());
         ArtisanRecipeBuilder espressoMachine = new ArtisanRecipeBuilder(
                 espresso,
@@ -469,7 +469,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
                 //night brew
                 new ConditionalModifier(new MachineCondition.Builder().time(MachineCondition.Time.NIGHT).build(), false,
                         List.of(new SetComponentsModifier(DataComponentPatch.builder()
-                                .set(DataComponents.ITEM_NAME, Component.literal("Midnight Espresso"))
+                                .set(DataComponents.ITEM_NAME, Component.translatableWithFallback("item.artisan_machines.midnight_espresso", "Midnight Espresso"))
                                 .set(DataComponents.RARITY, Rarity.EPIC)
                                 .build(), 1, Optional.empty())))
         );
