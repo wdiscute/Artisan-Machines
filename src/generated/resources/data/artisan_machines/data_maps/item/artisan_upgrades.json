@@ -82,7 +82,7 @@
                 "id": "minecraft:white_carpet",
                 "tag": {
                   "display": {
-                    "Name": "{\"text\":\"Supreme Mayo\"}"
+                    "Name": "{\"translate\":\"item.artisan_machines.supreme_mayo\",\"fallback\":\"Supreme Mayo\"}"
                   }
                 }
               },

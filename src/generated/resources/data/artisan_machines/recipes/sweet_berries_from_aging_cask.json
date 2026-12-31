@@ -8,7 +8,7 @@
           "id": "minecraft:sweet_berries",
           "tag": {
             "display": {
-              "Name": "{\"text\":\"Aged Berries\"}"
+              "Name": "{\"translate\":\"item.artisan_machines.aged_berries\",\"fallback\":\"Aged Berries\"}"
             }
           }
         },

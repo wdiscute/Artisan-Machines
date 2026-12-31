@@ -8,7 +8,7 @@
           "id": "minecraft:honey_bottle",
           "tag": {
             "display": {
-              "Name": "{\"text\":\"Espresso\"}"
+              "Name": "{\"translate\":\"item.artisan_machines.espresso\",\"fallback\":\"Espresso\"}"
             }
           }
         },
@@ -32,7 +32,7 @@
           "type": "artisan_machines:set_components",
           "components": {
             "display": {
-              "Name": "{\"text\":\"Midnight Espresso\"}"
+              "Name": "{\"translate\":\"item.artisan_machines.midnight_espresso\",\"fallback\":\"Midnight Espresso\"}"
             }
           }
         }

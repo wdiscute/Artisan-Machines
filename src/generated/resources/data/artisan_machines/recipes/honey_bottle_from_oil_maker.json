@@ -8,7 +8,7 @@
           "id": "minecraft:honey_bottle",
           "tag": {
             "display": {
-              "Name": "{\"text\":\"Sunflower Oil\"}"
+              "Name": "{\"translate\":\"item.artisan_machines.sunflower_oil\",\"fallback\":\"Sunflower Oil\"}"
             }
           }
         },

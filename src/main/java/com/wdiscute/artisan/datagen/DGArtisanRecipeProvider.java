@@ -31,10 +31,10 @@ public class DGArtisanRecipeProvider extends RecipeProvider
     }
 
     //display name nbt
-    private static CompoundTag name(String name)
+    private static CompoundTag name(String key, String name)
     {
         CompoundTag display = new CompoundTag();
-        display.putString("Name", Component.Serializer.toJson(Component.literal(name)));
+        display.putString("Name", Component.Serializer.toJson(Component.translatableWithFallback("item.artisan_machines." + key, name)));
         CompoundTag tag = new CompoundTag();
         tag.put("display", display);
         return tag;
@@ -91,16 +91,16 @@ public class DGArtisanRecipeProvider extends RecipeProvider
                 .unlockedBy("has_grapes", has(Items.SWEET_BERRIES));
         wineKeg.setModifiers(
                 //rename the output
-                new SetComponentsModifier(name("Berry Wine"), 1, Optional.empty()),
+                new SetComponentsModifier(name("berry_wine", "Berry Wine"), 1, Optional.empty()),
                 //rare vintage
                 new ConditionalModifier(new MachineCondition.Builder().chance(0.1f).build(), false,
-                        List.of(new SetComponentsModifier(name("Vintage Berry Wine"), 1, Optional.empty())))
+                        List.of(new SetComponentsModifier(name("vintage_berry_wine", "Vintage Berry Wine"), 1, Optional.empty())))
         );
         wineKeg.save(output);
 
         //aging cask
         ItemStack agingCask = new ItemStack(Items.SWEET_BERRIES);
-        agingCask.setHoverName(Component.literal("Aged Berries"));
+        agingCask.setHoverName(Component.translatableWithFallback("item.artisan_machines.aged_berries", "Aged Berries"));
 
         ArtisanRecipeBuilder agingCaskRecipe = new ArtisanRecipeBuilder(
                 agingCask,
@@ -293,7 +293,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
 
         //mayonnaise machine
         ItemStack mayo = Items.MILK_BUCKET.getDefaultInstance();
-        mayo.setHoverName(Component.literal("Mayo (for real)"));
+        mayo.setHoverName(Component.translatableWithFallback("item.artisan_machines.mayo_for_real", "Mayo (for real)"));
         ArtisanRecipeBuilder mayoRecipe = new ArtisanRecipeBuilder(
                 mayo,
                 MayonnaiseMachineRecipe::new,
@@ -405,7 +405,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
 
         //oil maker
         ItemStack oil = Items.HONEY_BOTTLE.getDefaultInstance();
-        oil.setHoverName(Component.literal("Sunflower Oil"));
+        oil.setHoverName(Component.translatableWithFallback("item.artisan_machines.sunflower_oil", "Sunflower Oil"));
         ArtisanRecipeBuilder oilMaker = new ArtisanRecipeBuilder(
                 oil,
                 OilMakerRecipe::new,
@@ -422,7 +422,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
 
         //espresso machine
         ItemStack espresso = Items.HONEY_BOTTLE.getDefaultInstance();
-        espresso.setHoverName(Component.literal("Espresso"));
+        espresso.setHoverName(Component.translatableWithFallback("item.artisan_machines.espresso", "Espresso"));
         ArtisanRecipeBuilder espressoMachine = new ArtisanRecipeBuilder(
                 espresso,
                 EspressoMachineRecipe::new,
@@ -434,7 +434,7 @@ public class DGArtisanRecipeProvider extends RecipeProvider
         espressoMachine.setModifiers(
                 //night brew
                 new ConditionalModifier(new MachineCondition.Builder().time(MachineCondition.Time.NIGHT).build(), false,
-                        List.of(new SetComponentsModifier(name("Midnight Espresso"), 1, Optional.empty())))
+                        List.of(new SetComponentsModifier(name("midnight_espresso", "Midnight Espresso"), 1, Optional.empty())))
         );
         espressoMachine.save(output);
 

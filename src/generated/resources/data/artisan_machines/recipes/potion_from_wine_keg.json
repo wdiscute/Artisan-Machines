@@ -24,7 +24,7 @@
       "type": "artisan_machines:set_components",
       "components": {
         "display": {
-          "Name": "{\"text\":\"Berry Wine\"}"
+          "Name": "{\"translate\":\"item.artisan_machines.berry_wine\",\"fallback\":\"Berry Wine\"}"
         }
       }
     },
@@ -38,7 +38,7 @@
           "type": "artisan_machines:set_components",
           "components": {
             "display": {
-              "Name": "{\"text\":\"Vintage Berry Wine\"}"
+              "Name": "{\"translate\":\"item.artisan_machines.vintage_berry_wine\",\"fallback\":\"Vintage Berry Wine\"}"
             }
           }
         }

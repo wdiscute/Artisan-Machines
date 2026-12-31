@@ -8,7 +8,7 @@
           "id": "minecraft:milk_bucket",
           "tag": {
             "display": {
-              "Name": "{\"text\":\"Mayo (for real)\"}"
+              "Name": "{\"translate\":\"item.artisan_machines.mayo_for_real\",\"fallback\":\"Mayo (for real)\"}"
             }
           }
         },
