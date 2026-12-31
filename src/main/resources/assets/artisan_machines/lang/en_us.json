@@ -121,6 +121,7 @@
   "emi.category.artisan.mushroom_log" : "Mushroom Growing",
   "emi.category.artisan.hopper_fuel" : "Hopper Fuel",
 
+  "artisan_machines.configuration.bob_enabled" : "Machine Bob",
   "artisan_machines.configuration.bob" : "Machine Bob Multiplier",
   "artisan_machines.configuration.bob_upgrade" : "Upgraded Machine Bob Multiplier",
   "artisan_machines.configuration.render_harvestable_indicator" : "Render Harvestable Indicator",

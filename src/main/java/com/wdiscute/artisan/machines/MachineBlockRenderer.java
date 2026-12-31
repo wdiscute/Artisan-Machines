@@ -111,6 +111,9 @@ public class MachineBlockRenderer implements BlockEntityRenderer<AbstractMachine
         if (!blockEntity.isWorking())
             return;
 
+        if (!ArtisanConfig.BOB_ENABLED.get())
+            return;
+
         poseStack.pushPose();
 
         //very squishy machine

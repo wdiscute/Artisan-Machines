@@ -1,23 +1,29 @@
 package com.wdiscute.artisan;
 
+import com.wdiscute.utils.ConfigOptIn;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public interface ArtisanConfig
 {
     ModConfigSpec.Builder BUILDER_CLIENT = new ModConfigSpec.Builder();
 
-    ModConfigSpec.DoubleValue BOB_AMOUNT = BUILDER_CLIENT
+    ModConfigSpec.BooleanValue BOB_ENABLED = BUILDER_CLIENT
             .comment("How machines look in the world")
             .translation("artisan_machines.configuration.rendering")
             .push("rendering")
+            .comment("Makes machines bob whilst working, turning it off improves performance")
+            .translation("artisan_machines.configuration.bob_enabled")
+            .define("bob_enabled", true);
+
+    ModConfigSpec.DoubleValue BOB_AMOUNT = ConfigOptIn.requires(BUILDER_CLIENT
             .comment("Controls much machines bob whilst working")
             .translation("artisan_machines.configuration.bob")
-            .defineInRange("bob", 0.4d, 0d, 10d);
+            .defineInRange("bob", 0.4d, 0d, 10d), BOB_ENABLED);
 
-    ModConfigSpec.DoubleValue BOB_AMOUNT_UPGRADED = BUILDER_CLIENT
+    ModConfigSpec.DoubleValue BOB_AMOUNT_UPGRADED = ConfigOptIn.requires(BUILDER_CLIENT
             .comment("Controls much upgraded machines bob whilst working")
             .translation("artisan_machines.configuration.bob_upgrade")
-            .defineInRange("bob_upgrade", 0.4d, 0d, 10d);
+            .defineInRange("bob_upgrade", 0.4d, 0d, 10d), BOB_ENABLED);
 
     ModConfigSpec.BooleanValue RENDER_HARVESTABLE_INDICATOR = BUILDER_CLIENT
             .comment("Renders an exclamation mark above harvestable machines")
