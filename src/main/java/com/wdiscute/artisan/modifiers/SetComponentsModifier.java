@@ -63,7 +63,7 @@ public class SetComponentsModifier extends AbstractModifier
     public List<Component> getDetails()
     {
         List<Component> names = new ArrayList<>();
-        components.entrySet().forEach(o -> names.add(Component.literal(String.valueOf(BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(o.getKey())))));
+        components.keySet().forEach(o -> names.add(Component.literal(String.valueOf(BuiltInRegistries.DATA_COMPONENT_TYPE.getKey(o)))));
 
         List<Component> list = new ArrayList<>();
         list.add(detail("sets", join(names)));

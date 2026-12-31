@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "artisan_machines:diamond_from_crystalarium"
+        "recipes": "artisan_machines:diamond_from_crystalarium"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

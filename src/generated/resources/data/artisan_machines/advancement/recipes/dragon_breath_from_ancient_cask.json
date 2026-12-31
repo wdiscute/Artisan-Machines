@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "artisan_machines:dragon_breath_from_ancient_cask"
+        "recipes": "artisan_machines:dragon_breath_from_ancient_cask"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

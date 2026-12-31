@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "artisan_machines:sea_pickle_from_preserves_jar_upgraded"
+        "recipes": "artisan_machines:sea_pickle_from_preserves_jar_upgraded"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

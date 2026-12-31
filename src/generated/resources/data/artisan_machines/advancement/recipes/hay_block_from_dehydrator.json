@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "artisan_machines:hay_block_from_dehydrator"
+        "recipes": "artisan_machines:hay_block_from_dehydrator"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "artisan_machines:potion_from_wine_keg"
+        "recipes": "artisan_machines:potion_from_wine_keg"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -52,7 +52,7 @@ public class Artisan
         ArtisanMenuTypes.register(modEventBus);
 
         modContainer.registerConfig(ModConfig.Type.CLIENT, ArtisanConfig.SPEC);
-        modContainer.registerConfig(ModConfig.Type.SERVER, ArtisanConfig.SPEC_SERVER);
+        modContainer.registerConfig(ModConfig.Type.SYNCED, ArtisanConfig.SPEC_SERVER);
         Utils.registerConfigScreen(0xFFff9a8f);
     }
 }

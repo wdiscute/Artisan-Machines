@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "artisan_machines:slime_ball_from_deluxe_worm_farm"
+        "recipes": "artisan_machines:slime_ball_from_deluxe_worm_farm"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

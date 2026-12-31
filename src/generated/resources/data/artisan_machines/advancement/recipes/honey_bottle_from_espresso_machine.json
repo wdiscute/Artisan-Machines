@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "artisan_machines:honey_bottle_from_espresso_machine"
+        "recipes": "artisan_machines:honey_bottle_from_espresso_machine"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "artisan_machines:sweet_berries_from_aging_cask"
+        "recipes": "artisan_machines:sweet_berries_from_aging_cask"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

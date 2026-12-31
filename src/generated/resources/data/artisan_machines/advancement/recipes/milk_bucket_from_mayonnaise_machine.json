@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "artisan_machines:milk_bucket_from_mayonnaise_machine"
+        "recipes": "artisan_machines:milk_bucket_from_mayonnaise_machine"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

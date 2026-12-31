@@ -1,6 +1,5 @@
 package com.wdiscute.artisan.machines;
 
-import com.mojang.serialization.MapCodec;
 import com.wdiscute.artisan.ArtisanConfig;
 import com.wdiscute.artisan.modifiers.AbstractModifier;
 import com.wdiscute.artisan.registry.ArtisanDataMaps;
@@ -58,12 +57,6 @@ public abstract class AbstractMachineBlock extends BaseEntityBlock
                 .noOcclusion()
         );
         registerDefaultState(defaultBlockState().setValue(UPGRADED, false));
-    }
-
-    @Override
-    protected MapCodec<? extends BaseEntityBlock> codec()
-    {
-        return null;
     }
 
     @Override

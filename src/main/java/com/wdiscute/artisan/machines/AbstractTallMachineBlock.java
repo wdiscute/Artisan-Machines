@@ -35,7 +35,7 @@ public abstract class AbstractTallMachineBlock extends AbstractMachineBlock
     public AbstractTallMachineBlock(Properties properties)
     {
         super(properties
-                .pushReaction(PushReaction.BLOCK)
+                .pushReaction(PushReaction.IMMOVEABLE)
         );
         registerDefaultState(defaultBlockState().setValue(HALF, DoubleBlockHalf.LOWER));
     }

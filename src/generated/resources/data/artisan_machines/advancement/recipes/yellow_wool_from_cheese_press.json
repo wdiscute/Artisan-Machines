@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "artisan_machines:yellow_wool_from_cheese_press"
+        "recipes": "artisan_machines:yellow_wool_from_cheese_press"
       },
       "trigger": "minecraft:recipe_unlocked"
     }

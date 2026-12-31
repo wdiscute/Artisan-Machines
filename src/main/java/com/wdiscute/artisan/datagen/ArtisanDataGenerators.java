@@ -3,17 +3,19 @@ package com.wdiscute.artisan.datagen;
 import com.wdiscute.artisan.Artisan;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.RegistrySetBuilder;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.minecraft.data.loot.LootTableProvider;
+import net.minecraft.data.recipes.RecipeProvider;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParamSets;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.data.event.GatherDataEvent;
 
-import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 
 @EventBusSubscriber(modid = Artisan.MOD_ID)
@@ -30,7 +32,7 @@ public class ArtisanDataGenerators
 
         DataGenerator gen = event.getGenerator();
 
-        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getLookupProvider();
+        CompletableFuture<HolderLookup.Provider> lookupProvider = event.getReloadableLookupProvider();
         PackOutput output = gen.getPackOutput();
 
         //fish properties
@@ -54,12 +56,11 @@ public class ArtisanDataGenerators
         //loot modifiers
         //gen.addProvider(event.includeServer(), new DGSCLootModifiers(output, lookupProvider));
 
-        //loot table
-        gen.addProvider(true, new LootTableProvider(output, Collections.emptySet(),
-                List.of(new LootTableProvider.SubProviderEntry(DGArtisanBlockLootTableProvider::new, LootContextParamSets.BLOCK)), lookupProvider));
-
-        //recipes
-        gen.addProvider(true, new DGArtisanRecipeProvider.Runner(output, lookupProvider));
+        //loot table and recipes
+        event.getDefaultPackGenerator().createReloadableRegistryObjects(new RegistrySetBuilder()
+                .add(Registries.LOOT_TABLE, new LootTableProvider(Set.of(),
+                        List.of(new LootTableProvider.SubProviderEntry(DGArtisanBlockLootTableProvider::new, LootContextParamSets.BLOCK))))
+                .add(RecipeProvider.asBootstrap(DGArtisanRecipeProvider::new)));
 
         //data maps
         gen.addProvider(true, new DGArtisanDataMapsProvider(output, lookupProvider));

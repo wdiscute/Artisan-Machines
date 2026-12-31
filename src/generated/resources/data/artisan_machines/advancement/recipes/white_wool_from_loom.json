@@ -13,7 +13,7 @@
     },
     "has_the_recipe": {
       "conditions": {
-        "recipe": "artisan_machines:white_wool_from_loom"
+        "recipes": "artisan_machines:white_wool_from_loom"
       },
       "trigger": "minecraft:recipe_unlocked"
     }
