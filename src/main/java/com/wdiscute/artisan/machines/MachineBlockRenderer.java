@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.wdiscute.artisan.ArtisanConfig;
+import com.wdiscute.utils.Utils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -14,7 +15,9 @@ import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -45,10 +48,20 @@ public class MachineBlockRenderer implements BlockEntityRenderer<AbstractMachine
         float g = shade;
         float b = 0.33f * shade;
 
-        vc.addVertex(pose, ax, ay, az).setColor(r, g, b, 1f);
-        vc.addVertex(pose, bx, by, bz).setColor(r, g, b, 1f);
-        vc.addVertex(pose, cx, cy, cz).setColor(r, g, b, 1f);
-        vc.addVertex(pose, dx, dy, dz).setColor(r, g, b, 1f);
+        vertex(vc, pose, ax, ay, az, r, g, b);
+        vertex(vc, pose, bx, by, bz, r, g, b);
+        vertex(vc, pose, cx, cy, cz, r, g, b);
+        vertex(vc, pose, dx, dy, dz, r, g, b);
+    }
+
+    private static void vertex(VertexConsumer vc, PoseStack.Pose pose, float x, float y, float z, float r, float g, float b)
+    {
+        vc.addVertex(pose, x, y, z)
+                .setColor(r, g, b, 1f)
+                .setUv(0.5f, 0.5f)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(LightCoordsUtil.FULL_BRIGHT)
+                .setNormal(pose, 0, 1, 0);
     }
 
     public static float[] squish(BlockPos pos, float partialTick, boolean upgraded)
@@ -125,7 +138,7 @@ public class MachineBlockRenderer implements BlockEntityRenderer<AbstractMachine
             poseStack.mulPose(Axis.YP.rotationDegrees(state.time * 2));
             poseStack.scale(1 / 16f, 1 / 16f, 1 / 16f);
 
-            submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.debugQuads(), (pose, vc) ->
+            submitNodeCollector.submitCustomGeometry(poseStack, RenderTypes.beaconBeam(Utils.rl("neoforge", "textures/white.png"), false), (pose, vc) ->
             {
                 box(vc, pose, -1, 0, -1, 1, 2, 1);
                 box(vc, pose, -1, 3, -1, 1, 10, 1);
